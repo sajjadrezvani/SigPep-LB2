@@ -104,6 +104,18 @@ The negative-to-positive ratio was preserved across all five folds at approximat
 | Fold 4 | 169 | 1,403 | 1,572 |
 | **Total** | **848** | **7,016** | **7,864** |
 
+#### Transmembrane (TM) Annotation
+
+Negative proteins were annotated using a Boolean feature (`tm_helix_first_90`) indicating whether an annotated transmembrane helix starts within the first 90 residues.
+
+| TM Annotation | Training | Benchmarking | Total | Percentage |
+|---|---:|---:|---:|---:|
+| True | 595 | 156 | 751 | 8.56% |
+| False | 6,421 | 1,599 | 8,020 | 91.44% |
+| **Total** | **7,016** | **1,755** | **8,771** | **100%** |
+
+This annotation is retained for benchmarking and false-positive analysis, since hydrophobic transmembrane regions can resemble signal peptides. It is not used as a classifier input feature.
+
 #### Dataset Quality Control
 
 - [x] Validation of experimental signal peptide annotations.
