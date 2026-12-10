@@ -2,46 +2,120 @@
 
 ## Laboratory of Bioinformatics II — Module 2
 ### Group 12: Sajjad - Sara - Roksana - Silvia
+
 A computational study of **signal peptide prediction in eukaryotic proteins**, combining classical bioinformatics methods with machine-learning approaches.
 
+---
+
+## ✅ Progress Update
+
+### Setup
+
+- Configuration of VM, VPN, and GitHub repository.
+
+### Data Collection
+
+#### Common Selection Criteria
+
+- Reviewed UniProtKB/SwissProt proteins.
+- Eukaryotic organisms.
+- Evidence at protein level.
+- Non-fragmented sequences.
+- Minimum protein length of 40 amino acids.
+
+#### Positive Dataset
+
+- Experimentally supported signal peptide annotations (ECO:0000269).
+- Signal peptide starting at residue 1.
+- Exact and known cleavage-site position.
+- Minimum signal peptide length of 14 residues.
+- Exclusion of non-cleaved signal peptides.
+- Availability of at least two residues after the cleavage site.
+
+> Positive: 2,972 retrieved → 2,961 initially filtered → 2,956 final validated proteins.
+
+Five proteins annotated as `Not cleaved` were excluded. The additional post-cleavage residue availability filter did not remove any further proteins.
+
+#### Negative Dataset
+
+- Absence of signal peptide annotations at any evidence level.
+- Experimental localization in the cytosol, nucleus, mitochondrion, plastid, peroxisome, or cell membrane.
+- Conservative exclusion of secretory-pathway-related localizations.
+- Boolean annotation indicating whether a transmembrane region starts within the first 90 residues.
+
+> Negative: 20,975 retrieved (non-conservative) → 19,595 final (conservative filtering).
+
+#### Data Collection Results
+
+| Dataset | Initially Retrieved | Final Validated |
+|---|---:|---:|
+| Positive | 2,972 | 2,956 |
+| Negative | 20,975 | 19,595 |
+| **Total** | **23,947** | **22,551** |
 
 ---
-## ✅ Progress update
 
-### setup
-- setup VM, VPN, and github 
-- Data collection:
+### Data Preparation
 
-### data collection
-> Positive: 2972 retrieved → 2961 final
-> 
-> Negative: 20975 retrieved(non-conservative) → 19595 final(conservative filter)
-### Data preparation
-**Reduce redundancy & build splits**
-> Redundancy Reduction (MMseqs2): Connected-component clustering (--cluster-mode 1) at >=30% sequence identity and  >=40% bidirectional coverage (--cov-mode 0).
-> Positive Dataset: Reduced to 1,061 non-redundant cluster representatives (from 849 training + 212 benchmarking).
+#### Redundancy Reduction (MMseqs2)
 
-> Negative Dataset: Reduced to 8,771 non-redundant cluster representatives (from 7,017 training + 1,754 benchmarking).
->
-**80/20 Split:Training Set (80%):**
-> Positive: 849 sequences
-> Negative: 7,017 sequences
-> Total: 7,866 sequences
-**Benchmarking Set (20%)**
+Positive and negative sequences were clustered separately using MMseqs2 to reduce sequence redundancy.
 
-Positive: 212 sequences
+| Parameter | Value |
+|---|---|
+| Clustering method | Connected components |
+| Sequence identity | ≥30% |
+| Alignment coverage | ≥40% |
+| Coverage mode | Both query and target |
+| Cluster mode | `--cluster-mode 1` |
+| Coverage mode parameter | `--cov-mode 0` |
+| Representative selection | One sequence per cluster |
 
-Negative: 1,754 sequences
+The positive dataset was re-clustered after annotation validation, while the previously clustered negative dataset was retained.
 
-Total: 1,966 sequences
+#### Redundancy Reduction Results
 
-**Stratified 5-Fold Cross-Validation (Training Set):**
-> Negative-to-Positive ratio preserved across all folds at $\approx 8.26 : 1$.
-> Fold 0: 1,404 Negative | 170 Positive (Total: 1,574)
-> Fold 1: 1,404 Negative | 170 Positive (Total: 1,574)
-> Fold 2: 1,403 Negative | 170 Positive (Total: 1,573)
-> Fold 3: 1,403 Negative | 170 Positive (Total: 1,573)
-> Fold 4: 1,403 Negative | 169 Positive (Total: 1,572)
+| Dataset | Before Clustering | After Clustering | Reduction |
+|---|---:|---:|---:|
+| Positive | 2,956 | 1,061 | 64.11% |
+| Negative | 19,595 | 8,771 | 55.24% |
+| **Total** | **22,551** | **9,832** | **56.40%** |
+
+#### 80/20 Training and Benchmarking Split
+
+| Dataset | Positive | Negative | Total |
+|---|---:|---:|---:|
+| Training (80%) | 848 | 7,016 | 7,864 |
+| Benchmarking (20%) | 213 | 1,755 | 1,968 |
+| **Total** | **1,061** | **8,771** | **9,832** |
+
+The benchmarking dataset is reserved for the final independent evaluation of the prediction models.
+
+#### Stratified 5-Fold Cross-Validation (Training Set)
+
+The negative-to-positive ratio was preserved across all five folds at approximately 8.27:1.
+
+| Fold | Positive | Negative | Total |
+|---|---:|---:|---:|
+| Fold 0 | 170 | 1,404 | 1,574 |
+| Fold 1 | 170 | 1,403 | 1,573 |
+| Fold 2 | 170 | 1,403 | 1,573 |
+| Fold 3 | 169 | 1,403 | 1,572 |
+| Fold 4 | 169 | 1,403 | 1,572 |
+| **Total** | **848** | **7,016** | **7,864** |
+
+#### Dataset Quality Control
+
+- [x] Validation of experimental signal peptide annotations.
+- [x] Exclusion of invalid cleavage-site annotations.
+- [x] Verification of post-cleavage residue availability.
+- [x] Verification of accession uniqueness.
+- [x] Verification of consistency between TSV and FASTA files.
+- [x] Verification of absence of overlapping accessions.
+- [x] Verification of training and benchmarking separation.
+- [x] Verification of cross-validation subset assignments.
+
+---
 
 
 ---
