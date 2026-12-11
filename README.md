@@ -129,136 +129,310 @@ This annotation is retained for benchmarking and false-positive analysis, since 
 
 ---
 
+## 📊 Data Analysis and Plots
+
+Exploratory data analysis was performed on the corrected, non-redundant dataset to characterize its biological properties and assess the consistency of the training and benchmark sets before implementing the prediction methods.
+
+### Dataset summary and validation
+
+The corrected dataset contains **9,832 unique eukaryotic proteins**, divided into training (80%) and benchmark (20%) sets.
+
+| Dataset | Positive (SP) | Negative (NO_SP) | Total |
+|---|---:|---:|---:|
+| Training | 848 | 7,016 | 7,864 |
+| Benchmark | 213 | 1,755 | 1,968 |
+| **Total** | **1,061** | **8,771** | **9,832** |
+
+Dataset validation confirmed that:
+
+- All protein accessions are unique across the four subsets.
+- FASTA sequences and TSV metadata contain matching accessions.
+- No accession overlap exists between the training and benchmark sets.
+- All five previously identified invalid accessions were excluded.
+- The positive-to-negative class ratio was preserved during the 80/20 split.
+
+The dataset is imbalanced, with approximately **10.79% positive** and **89.21% negative** proteins. This imbalance should be considered when evaluating classification performance.
 
 ---
 
-## 📊 Data Analysis and Plots
-
 ### Amino-acid composition
 
-The amino-acid composition of signal peptides was compared between the **training set**, **benchmark set**, and a reference collection of reviewed eukaryotic signal peptides retrieved from **SwissProt**.
+The amino-acid composition of experimentally annotated signal peptides was compared between the **training set**, **benchmark set**, and the overall amino-acid composition of the **Swiss-Prot database (release 2026_04)**.
 
-The three distributions are generally similar. Hydrophobic residues are strongly represented, particularly **Leucine (L)** and **Alanine (A)**, which is consistent with the hydrophobic nature of signal peptides.
+Signal peptides were extracted using their annotated cleavage positions. Relative frequencies were calculated over the 20 standard amino acids.
 
-![Amino-acid composition](results/aa_composition.png)
+A total of 19,512 standard amino-acid residues were analyzed in the training set and 4,948 in the benchmark set. One non-standard residue (X) was excluded from the training composition calculation.
+
+Amino acids were grouped according to their physicochemical properties:
+
+- **Apolar:** G, A, V, P, L, I, M
+- **Aromatic:** F, W, Y
+- **Polar:** S, T, C, N, Q, H
+- **Charged:** D, E, K, R
+
+Selected amino-acid frequencies are reported below.
+
+| Amino acid | Training (%) | Benchmark (%) | Swiss-Prot (%) |
+|---|---:|---:|---:|
+| Leucine (L) | 22.10 | 21.16 | 9.65 |
+| Alanine (A) | 14.25 | 14.71 | 8.26 |
+| Valine (V) | 8.12 | 8.59 | 6.86 |
+| Methionine (M) | 6.25 | 5.80 | 2.41 |
+| Phenylalanine (F) | 5.01 | 4.87 | 3.86 |
+| Aspartic acid (D) | 0.84 | 0.83 | 5.47 |
+| Glutamic acid (E) | 1.45 | 1.33 | 6.72 |
+| Lysine (K) | 2.22 | 2.28 | 5.80 |
+| Arginine (R) | 3.39 | 3.58 | 5.53 |
+
+![Amino-acid composition](results/amino_acid_composition.png)
+
+The training and benchmark signal peptides show similar amino-acid compositions but differ considerably from the Swiss-Prot background.
+
+**Leucine (L)** is the most abundant residue in both datasets, with approximately 2.29-fold and 2.19-fold enrichment relative to Swiss-Prot in the training and benchmark sets, respectively.
+
+**Alanine (A)** is also strongly enriched, consistent with its presence in both the hydrophobic region and the cleavage-site region of signal peptides.
+
+The enrichment of methionine (M) is partly explained by the presence of the initiating methionine at the N-terminus.
+
+Conversely, charged residues, particularly aspartic acid (D) and glutamic acid (E), are strongly depleted relative to the background.
+
+These observations are consistent with the characteristic **hydrophobic core (h-region)** of signal peptides and support the use of N-terminal amino-acid composition and hydrophobicity as classification features.
+
+The normalized Swiss-Prot background frequencies were also saved for subsequent implementation of the **von Heijne method**.
+
+**Background source:** [Swiss-Prot release statistics](https://web.expasy.org/docs/relnotes/relstat.html)
 
 ---
 
 ### Protein length distributions
 
-Protein-length distributions were compared across the **positive**, **negative**, **training**, and **benchmark** datasets.
+Full protein-length distributions were analyzed separately for positive and negative proteins in both the training and benchmark sets.
 
-The training and benchmark curves show very similar distributions, suggesting that the 80/20 split preserved the overall protein-length characteristics of the dataset.
+Descriptive statistics were calculated for all four subsets.
 
-![Protein length distributions](results/protein_lengths.png)
+| Dataset | Mean (aa) | SD (aa) | Median (aa) | Q1–Q3 (aa) | Range (aa) |
+|---|---:|---:|---:|---:|---:|
+| Training Positive | 396.73 | 413.69 | 282 | 147.75–497 | 46–3,396 |
+| Training Negative | 580.51 | 612.91 | 431 | 273–701 | 40–18,562 |
+| Benchmark Positive | 465.20 | 580.46 | 321 | 152–503 | 46–5,263 |
+| Benchmark Negative | 612.59 | 984.17 | 439 | 281.50–721.50 | 40–34,350 |
 
-The positive and negative datasets were also compared separately.
+![Protein length distributions](results/protein_length_distribution.png)
 
-Positive proteins are more concentrated at shorter protein lengths, whereas the negative dataset has a broader distribution extending toward longer proteins.
+In both the training and benchmark datasets, positive proteins tend to be shorter than negative proteins.
 
-![Positive vs Negative protein lengths](results/pos_neg_lengths.png)
+Negative proteins exhibit higher median lengths and broader distributions extending toward longer sequences.
+
+However, the distributions overlap substantially, suggesting that full protein length alone is unlikely to provide sufficient discrimination between proteins with and without signal peptides.
+
+Both datasets exhibit similar overall distribution patterns, although differences in mean lengths and extreme values are present.
+
+For visualization purposes, the density plots were restricted to the first 3,000 amino acids on the horizontal axis. Longer proteins were retained in the dataset and included in the descriptive statistics.
 
 ---
 
 ### Signal peptide length distribution
 
-Signal peptide lengths were compared between positive sequences in the **training** and **benchmark** sets.
+Signal peptide lengths were calculated from the experimentally annotated cleavage positions of positive proteins.
 
-The two distributions strongly overlap, with most signal peptides concentrated around approximately **20–25 amino acids**. This indicates that the split preserved the signal-peptide-length distribution.
+Separate distributions were generated for the training and benchmark datasets using percentage-based histograms.
 
-![Signal peptide length distribution](results/sp_lengths.png)
+| Statistic | Training | Benchmark |
+|---|---:|---:|
+| Number of signal peptides | 848 | 213 |
+| Mean (aa) | 23.01 | 23.23 |
+| Standard deviation (aa) | 5.94 | 6.59 |
+| Median (aa) | 22 | 22 |
+| First quartile (Q1) | 19 | 19 |
+| Third quartile (Q3) | 25 | 26 |
+| Minimum (aa) | 14 | 14 |
+| Maximum (aa) | 64 | 83 |
+
+![Signal peptide length distribution](results/signal_peptide_length_distribution.png)
+
+Both datasets have an identical median signal peptide length of **22 amino acids**, with similar mean values and interquartile ranges.
+
+The distributions are right-skewed, with the majority of signal peptides concentrated around relatively short lengths and a small number of considerably longer signal peptides.
+
+The central 50% of signal peptide lengths falls within:
+
+- **Training:** 19–25 amino acids
+- **Benchmark:** 19–26 amino acids
+
+These observations suggest that the dataset split preserved the main characteristics of the signal peptide length distribution.
+
+The training median provides a biologically motivated reference for selecting the N-terminal region used in SVM feature extraction.
+
+During cross-validation, this median must be recomputed exclusively from the positive proteins in the corresponding training folds to prevent data leakage.
 
 ---
 
 ### Cleavage-site sequence logos
 
-Sequence logos were generated for positive proteins to visualize amino-acid preferences around the annotated signal-peptide cleavage site.
+Sequence logos were generated using **Logomaker** to investigate positional amino-acid preferences around experimentally annotated signal peptide cleavage sites.
 
-For each positive sequence, a window around the cleavage site was extracted, covering:
+For each positive protein, a 15-residue window surrounding the cleavage site was extracted:
 
-- **−13 to −1**: residues upstream of the cleavage site  
-- **+1 to +2**: residues downstream of the cleavage site  
+- **−13 to −1:** 13 residues upstream of the cleavage site.
+- **+1 to +2:** 2 residues downstream of the cleavage site.
 
-Separate sequence logos were generated for the **training** and **benchmark** sets to compare positional amino-acid patterns around the cleavage region.
+There is no position zero because cleavage occurs between two amino acids.
 
-Both datasets show very similar patterns. **Leucine (L)** is strongly enriched in the upstream region, together with other hydrophobic residues such as **Valine (V), Isoleucine (I), and Alanine (A)**. This is expected because the central region of a signal peptide forms a **hydrophobic core**, which is important for recognition by the signal-recognition machinery and interaction with the ER membrane/translocation system.
+All extracted cleavage-site contexts were validated.
 
-Close to the cleavage site, **Alanine (A)** is particularly enriched, while **Glycine (G)** and **Serine (S)** are also common. These residues are small and mostly uncharged, making them favorable around the cleavage site where the signal peptidase requires relatively small residues for efficient recognition and cleavage. This pattern is consistent with the classical **−3, −1 rule**, in which small neutral residues are preferred near the signal-peptidase cleavage site.
+| Dataset | Total proteins | Complete contexts | Incomplete contexts | Non-standard contexts |
+|---|---:|---:|---:|---:|
+| Training | 848 | 848 | 0 | 0 |
+| Benchmark | 213 | 213 | 0 | 0 |
 
-The similarity between the training and benchmark logos also indicates that the characteristic cleavage-site sequence pattern was preserved after the dataset split.
+All contexts contained exactly 15 standard amino-acid residues.
 
-#### Training set
+The aligned sequences were converted into position-specific count and probability matrices, which were subsequently transformed into information-content matrices for visualization.
 
-![Training sequence logo](results/logo_training.jpg)
+![Cleavage-site sequence logos](results/cleavage_site_logos.png)
 
-#### Benchmark set
+Both datasets exhibit similar positional amino-acid preferences.
 
-![Benchmark sequence logo](results/logo_bench.jpg)
+**Hydrophobic region:**
+
+Leucine (L) is strongly represented in the upstream region, particularly between positions −13 and −9, together with other hydrophobic residues.
+
+This pattern reflects the characteristic hydrophobic core of signal peptides, which facilitates recognition by the signal-recognition machinery and interaction with the ER membrane and translocation system.
+
+**Cleavage-site region:**
+
+Alanine (A) is strongly conserved at positions **−3 and −1**, while other small residues, including Glycine (G) and Serine (S), are also represented near the cleavage site.
+
+This pattern is consistent with the classical **−3, −1 rule**, according to which small, neutral amino acids are preferred at these positions.
+
+The observed residue preferences are also consistent with the characteristic **A-X-A cleavage motif**.
+
+**Downstream region:**
+
+Positions +1 and +2 exhibit relatively low information content, indicating weaker sequence conservation in the analyzed region of the mature protein.
+
+The similarity between the training and benchmark sequence logos suggests that the characteristic cleavage-site motif was preserved after dataset splitting.
+
+These findings provide the biological foundation for constructing the Position-Specific Probability Matrix (PSPM) and Position-Specific Weight Matrix (PSWM) used in the von Heijne method.
+
 ---
 
 ### Taxonomic distribution
 
-The taxonomic composition of the datasets was analyzed to verify whether the training and benchmark sets retained similar biological distributions.
+Kingdom-level taxonomic composition was analyzed independently for positive and negative proteins in both the training and benchmark datasets.
 
-#### Training set
+Proteins were classified into four taxonomic groups:
 
-The training set is mainly composed of proteins from **Metazoa**, followed by **Fungi** and **Plants**, with a small fraction belonging to other eukaryotic groups.
+- Metazoa
+- Fungi
+- Plants
+- Other Eukaryotes
 
-#### Benchmark set
+Percentages were calculated within each subset to account for differences in dataset size.
 
-The benchmark set shows a very similar kingdom-level composition, suggesting that the 80/20 split preserved the overall taxonomic distribution.
+| Kingdom | Training Positive (%) | Benchmark Positive (%) | Training Negative (%) | Benchmark Negative (%) |
+|---|---:|---:|---:|---:|
+| Metazoa | 80.31 | 74.65 | 51.97 | 49.29 |
+| Fungi | 7.90 | 13.15 | 27.79 | 28.55 |
+| Plants | 9.32 | 8.92 | 18.20 | 19.77 |
+| Other Eukaryotes | 2.48 | 3.29 | 2.04 | 2.39 |
 
+![Kingdom distribution](results/kingdom_distribution.png)
 
+#### Positive proteins
 
-![Taxonomic distribution](results/taxonomic.png)
+Metazoa represents the dominant taxonomic group, accounting for 80.31% of training positives and 74.65% of benchmark positives.
 
+Fungi are more represented in the benchmark positive dataset, while Plants and Other Eukaryotes exhibit relatively similar proportions across both sets.
+
+#### Negative proteins
+
+Negative proteins exhibit a more diverse taxonomic distribution.
+
+Although Metazoa remains the largest group, Fungi and Plants account for substantially larger proportions than in the positive datasets.
+
+The negative training and benchmark sets show similar kingdom-level distributions.
+
+Overall, the training and benchmark datasets retain broadly comparable taxonomic profiles. However, the predominance of Metazoa and the different taxonomic compositions of the positive and negative classes indicate a potential taxonomic bias that should be considered during model evaluation and error analysis.
 
 ---
 
 ### Most represented species
 
-The ten most represented species were examined independently in the training and benchmark sets.
+Species-level taxonomic analysis was performed after standardizing organism names.
 
-The major species represented in both datasets include **Homo sapiens**, **Saccharomyces cerevisiae**, **Arabidopsis thaliana**, **Mus musculus**, and **Schizosaccharomyces pombe**.
+The ten most represented species were identified independently for each of the four subsets:
 
-#### Training set
+- Training positive proteins
+- Training negative proteins
+- Benchmark positive proteins
+- Benchmark negative proteins
 
-![Training Top 10 species](results/training_species.png)
+Species frequencies were expressed as percentages of the corresponding subset.
 
-#### Benchmark set
+![Species distribution](results/species_distribution.png)
 
-![Benchmark Top 10 species](results/benchmark_species.png)
+#### Positive proteins
 
+The positive datasets are predominantly represented by mammalian species.
 
+| Species | Training (%) | Benchmark (%) |
+|---|---:|---:|
+| *Homo sapiens* | 32.31 | 26.29 |
+| *Rattus norvegicus* | 6.25 | 7.04 |
+| *Mus musculus* | 5.42 | 3.29 |
+| *Bos taurus* | 4.72 | 3.76 |
+| *Sus scrofa* | 2.95 | 3.29 |
+
+#### Negative proteins
+
+The negative datasets contain a broader representation of model organisms, including mammals, fungi and plants.
+
+| Species | Training (%) | Benchmark (%) |
+|---|---:|---:|
+| *Homo sapiens* | 27.24 | 24.73 |
+| *Saccharomyces cerevisiae* | 17.36 | 18.52 |
+| *Arabidopsis thaliana* | 14.22 | 16.30 |
+| *Mus musculus* | 11.07 | 10.71 |
+| *Schizosaccharomyces pombe* | 7.78 | 7.86 |
+
+*Homo sapiens* is the most represented species across all four subsets.
+
+The major species exhibit broadly similar representation between the training and benchmark sets, particularly within the negative class.
+
+Nevertheless, the predominance of humans and other well-studied model organisms indicates a species-level sampling bias. This should be considered when assessing the generalization capabilities of the prediction methods across different eukaryotic organisms.
 
 ---
 
-## Other Plots
+### Summary of exploratory data analysis
 
-Plot1: 
-![alt](https://github.com/sajjadrezvani/SigPep-LB2/blob/main/results/Rep%20seq%20plot.png)
+The exploratory analysis identified the following main findings:
 
-Plot1: 
-![alt](https://github.com/sajjadrezvani/SigPep-LB2/blob/main/results/cluster%20population%20plot.png)
+- The corrected dataset contains 9,832 unique proteins with no accession overlap between subsets.
+- Positive proteins generally have shorter full-length sequences than negative proteins.
+- Signal peptides have a median length of 22 amino acids in both datasets.
+- Signal peptides are enriched in hydrophobic residues, particularly Leucine and Alanine, relative to the overall Swiss-Prot background.
+- Cleavage-site logos exhibit the characteristic −3, −1 residue preferences and A-X-A motif.
+- Training and benchmark datasets show broadly comparable sequence and taxonomic characteristics.
+- Taxonomic and class imbalances remain relevant considerations for model evaluation.
+
+These findings support the subsequent implementation of two complementary prediction approaches:
+
+| Biological characteristic | Predictive application |
+|---|---|
+| Cleavage-site conservation | von Heijne PSWM |
+| Swiss-Prot amino-acid background | von Heijne log-odds calculation |
+| Signal peptide length | N-terminal region selection for SVM |
+| Amino-acid composition | SVM feature extraction |
+| Hydrophobicity | SVM physicochemical features |
+| Taxonomic distribution | Benchmark error analysis |
+
+The benchmark dataset was used only for descriptive analysis at this stage and remains reserved for independent model evaluation. Model parameters, feature selection and classification thresholds must be determined exclusively using training data.
 
 ---
 
 ---
 
-### Analysis summary
-
-The exploratory analysis shows that:
-
-- Training and benchmark sets have very similar amino-acid composition patterns.
-- Their overall protein-length distributions are also highly similar.
-- Positive and negative proteins show different protein-length distributions.
-- Signal-peptide-length distributions are strongly consistent between the training and benchmark sets.
-- Kingdom-level taxonomic composition is preserved after the 80/20 split.
-- The most represented species are similar in both datasets.
-- Signal peptides show a strong representation of hydrophobic amino acids.
-- Sequence logos were generated around the cleavage site to investigate positional amino-acid preferences in the training and benchmark positive datasets.
-
-Overall, the training and benchmark datasets preserve the main sequence and taxonomic characteristics of the non-redundant dataset and can be used for the subsequent feature extraction, model training, cross-validation, and benchmark evaluation stages.
 
 
 ## 🗂️ Repository Structure
