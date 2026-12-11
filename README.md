@@ -204,13 +204,15 @@ The taxonomic composition of the datasets was analyzed to verify whether the tra
 
 The training set is mainly composed of proteins from **Metazoa**, followed by **Fungi** and **Plants**, with a small fraction belonging to other eukaryotic groups.
 
-![Training kingdom distribution](results/training_kingdom.png)
-
 #### Benchmark set
 
 The benchmark set shows a very similar kingdom-level composition, suggesting that the 80/20 split preserved the overall taxonomic distribution.
 
-![Benchmark kingdom distribution](results/benchmark_kingdom.png)
+
+
+
+![results/taxonomic.png]
+
 
 ---
 
