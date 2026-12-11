@@ -210,8 +210,7 @@ The benchmark set shows a very similar kingdom-level composition, suggesting tha
 
 
 
-
-![results/taxonomic.png]
+![Taxonomic distribution](results/taxonomic.png)
 
 
 ---
