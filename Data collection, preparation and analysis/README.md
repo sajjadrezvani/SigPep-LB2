@@ -1,5 +1,5 @@
 
-# 🧬 Signal Peptide Prediction
+#  Signal Peptide Prediction
 
 ## Project Objectives
 
@@ -18,7 +18,7 @@ The project therefore covers both:
 
 ---
 
-## 1. 🧪 Data Collection
+## 1.  Data Collection
 
 Protein sequences were collected from **UniProtKB/Swiss-Prot** and restricted to reviewed eukaryotic proteins.
 
@@ -65,7 +65,7 @@ The datasets were stored in both **TSV** and **FASTA** formats.
 
 ---
 
-## 2. ⚙️ Data Preparation
+## 2.  Data Preparation
 
 ### 2.1. Redundancy Reduction
 
@@ -154,7 +154,7 @@ The verification results have not yet been established.
 
 ---
 
-## 3. 📊 Data Analysis
+## 3.  Data Analysis
 
 Exploratory data analysis was performed on the non-redundant datasets and on the final training and benchmark sets.
 
@@ -240,7 +240,7 @@ These comparisons were performed to evaluate whether the dataset splitting proce
 
 ---
 
-## 🚀 Links
+##  Links
 
 - [UniProtKB](https://www.uniprot.org/)
 - [MMseqs2](https://github.com/soedinglab/MMseqs2)
