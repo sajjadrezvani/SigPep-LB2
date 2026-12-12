@@ -179,7 +179,7 @@ The model [2] uses a 20 × 15 log2-odds matrix with a pseudocount of 1 and the o
 
 The final von Heijne PSWM was constructed from all 848 positive training proteins. The heatmap shows the log2-odds weights for each amino acid at positions -13 to +2 relative to the cleavage site. Positive weights favor a candidate cleavage context, while negative weights penalize it. The model uses the final training-derived decision threshold of 8.468930.
 
-![Final von Heijne production weight matrix](von%20Heijne%20method/production_pswm_heatmap.png)
+![Final von Heijne production weight matrix](von%20Heijne%20method/von_heijne_results/production_pswm_heatmap.png)
 
 *Figure 3. Final von Heijne position-specific weight matrix (20 × 15). The dashed line marks the cleavage boundary between positions -1 and +1.*
 
@@ -295,11 +295,10 @@ Main dependencies: Python, Requests, NumPy, pandas, Biopython, scikit-learn, Job
 2. von Heijne G. (1986). A new method for predicting signal sequence cleavage sites. *Nucleic Acids Research*, 14, 4683–4690. [DOI](https://doi.org/10.1093/nar/14.11.4683)
 3. UniProt Consortium. (2025). UniProt: the Universal Protein Knowledgebase in 2025. *Nucleic Acids Research*, 53, D609–D617. [DOI](https://doi.org/10.1093/nar/gkae1010). Background composition: [Swiss-Prot release statistics](https://web.expasy.org/docs/relnotes/relstat.html) (2026_04 as recorded in the executed notebook).
 4. Steinegger M, Söding J. (2017). MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets. *Nature Biotechnology*, 35, 1026–1028. [DOI](https://doi.org/10.1038/nbt.3988)
-5. Kyte J, Doolittle RF. (1982). A simple method for displaying the hydropathic character of a protein. *Journal of Molecular Biology*, 157, 105–132. [DOI](https://doi.org/10.1016/0022-2836(82)90515-0)
-6. Chou PY, Fasman GD. (1974). Prediction of protein conformation. *Biochemistry*, 13, 222–245. [DOI](https://doi.org/10.1021/bi00699a002)
-7. Breiman L. (2001). Random forests. *Machine Learning*, 45, 5–32. [DOI](https://doi.org/10.1023/A:1010933404324)
-8. Cortes C, Vapnik V. (1995). Support-vector networks. *Machine Learning*, 20, 273–297. [DOI](https://doi.org/10.1007/BF00994018)
-9. Pedregosa F et al. (2011). Scikit-learn: Machine Learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830. [Article](https://www.jmlr.org/papers/v12/pedregosa11a.html)
+5. Kyte J, Doolittle RF. (1982). A simple method for displaying the hydropathic character of a protein. *Journal of Molecular Biology*, 157, 105–132. [DOI](https://doi.org/10.1016/0022-2836(82)90515-0). Scale values: [ExPASy ProtScale hydropathicity](https://web.expasy.org/protscale/pscale/Hydropath.Doolittle.html).
+6. Chou PY, Fasman GD. (1978). Prediction of the secondary structure of proteins from their amino acid sequence. *Advances in Enzymology and Related Areas of Molecular Biology*, 47, 45–148. [DOI](https://doi.org/10.1002/9780470122921.ch2). Scale tables: ExPASy ProtScale, [alpha-helix](https://web.expasy.org/protscale/pscale/alpha-helixFasman.html), [beta-sheet](https://web.expasy.org/protscale/pscale/beta-sheetFasman.html) and [beta-turn](https://web.expasy.org/protscale/pscale/beta-turnFasman.html).
+7. Cock PJA et al. (2009). Biopython: freely available Python tools for computational molecular biology and bioinformatics. *Bioinformatics*, 25, 1422–1423. [DOI](https://doi.org/10.1093/bioinformatics/btp163). Used for FASTA parsing and the Kyte-Doolittle scale (`Bio.SeqUtils.ProtParamData.kd`).
+8. OpenStax. *Organic Chemistry*, Section 26.2. [Amino Acids and the Henderson-Hasselbalch Equation: Isoelectric Points](https://openstax.org/books/organic-chemistry/pages/26-2-amino-acids-and-the-henderson-hasselbalch-equation-isoelectric-points). Background reference for the charge-estimation equation; the fixed pKa constants are defined in the notebook.
 
 Course methodology: Laboratory of Bioinformatics II, Module 2, C. Savojardo, University of Bologna, A.Y. 2026–2027 (data collection, preparation, analysis, von Heijne, feature extraction, SVM and benchmarking lecture materials).
 
