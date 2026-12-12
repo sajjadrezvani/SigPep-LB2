@@ -796,9 +796,32 @@ The primary production model remains the 68-feature RF-SVM because it was select
 
 ## 11. Conclusions and limitations
 
-The SVM achieved a nested-CV MCC of **0.8788 ± 0.0080**, with 97.70% mean accuracy. The final training-only grid selected 68 of the 136 candidate features, with n = 22, C = 4 and gamma = 1/68. Independent benchmarking yielded **MCC = 0.8513**, accuracy = 97.21%, recall = 83.57%, and specificity = 98.86%. Hydrophobicity was prominent in the final RF ranking, consistent with the hydrophobic H-region of signal peptides.
+The final selected model is an **RBF-SVM classifier with Random Forest-based feature selection (RF-SVM)**.
 
-The all-feature comparison demonstrates that halving the retained features preserves accuracy and provides comparable MCC, with a small recall/precision trade-off. The result supports compact feature selection but not a claim of statistically established improvement.
+The nested cross-validation procedure achieved an MCC of **0.8788 ± 0.0080**, with a mean accuracy of 97.70%.
+
+The final five-fold hyperparameter optimization selected the following configuration:
+
+| Parameter | Optimal value |
+|---|---:|
+| Candidate features (D) | 136 |
+| Selected features (k) | 68 |
+| Median SP length (n) | 22 |
+| Random Forest trees | 500 |
+| SVM kernel | RBF |
+| C | 4 |
+| Gamma | 0.014706 |
+| Mean validation MCC | 0.88770 |
+
+The final RF-SVM model was trained on all 7,864 training proteins and evaluated on 1,968 independent benchmarking proteins, achieving an **MCC of 0.8513**, accuracy of 97.21%, recall of 83.57%, and specificity of 98.86%.
+
+Hydrophobicity was prominent in the final Random Forest feature ranking, consistent with the hydrophobic H-region of signal peptides.
+
+Compared with the all-feature SVM (k=136), the RF-SVM model achieved a slightly higher benchmark MCC (0.8513 vs. 0.8505) while maintaining identical accuracy and reducing the feature space by 50%.
+
+These results support the selection of RF-SVM as the final production model, providing a more compact feature representation with comparable predictive performance. However, the small improvement does not establish statistically significant superiority.
+
+The all-feature SVM is retained exclusively as a supplementary baseline for evaluating the contribution of Random Forest feature selection.
 
 Key limitations:
 
@@ -837,7 +860,10 @@ The notebook originally uploaded contains Sections 1–7 of the primary protocol
 
 ### 12.2. Numerical and model outputs
 
-All paths below are relative to `svm_results/`.
+All paths below are relative to `svm_results/`. 
+- Final model: svm_final_model.joblib
+- Benchmark predictions: svm_benchmark_predictions.tsv
+- Benchmark metrics: svm_benchmark_metrics.tsv
 
 | File | Contents |
 |---|---|
@@ -865,17 +891,6 @@ All paths below are relative to `svm_results/`.
 | `svm_feature_selection_benchmark_comparison.tsv` | Direct 68 vs 136 benchmark metric comparison |
 | `plots/` | Figures saved at 300 DPI by the corresponding plotting cells |
 
-All-feature output filenames are different from the primary model filenames, so the primary results are not overwritten. Recreate the ZIP after running all added cells to include the new outputs:
-
-```python
-import shutil
-from google.colab import files
-
-archive = shutil.make_archive("svm_results", "zip", OUT)
-files.download(archive)
-```
-
-The plots listed in this README refer to the filenames produced by the additional plotting code. Commit the actual files to the repository before enabling the commented image links. The README itself does not assume the images have already been uploaded to GitHub.
 
 ## 13. Next steps and guideline alignment
 
@@ -897,12 +912,6 @@ The plots listed in this README refer to the filenames produced by the additiona
 | Taxonomic error analysis | Remaining |
 | Comparison with von Heijne method | Remaining |
 
-The next required stage is the qualitative error analysis described in the benchmarking lecture (slides 4–8):
-
-1. **False positives:** among the 20 benchmark false positives of the primary model, calculate the fraction with an annotated TM helix starting within the first 90 residues. Also compare FP rates among TM-positive and TM-negative benchmark negatives, using the corresponding class-specific denominators. TM annotation is metadata, not an SVM predictor.
-2. **False negatives:** compare the 848 training positives, 178 benchmark true positives and 35 benchmark false negatives in terms of actual SP length, first-n composition (n = 22 for the final model), and other adopted features. Use the saved feature matrices and metadata to investigate possible biological differences.
-3. **Taxonomy:** compare prediction errors across kingdoms and species while accounting for the different sample sizes in each taxonomic group.
-4. **Method comparison:** compare the primary SVM and von Heijne models using their corresponding nested/CV and independent benchmark results, and discuss their error profiles.
 
 ### Sources and documentation
 
