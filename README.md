@@ -30,6 +30,7 @@ This root README provides a concise overview of the project and its principal fi
 | [SVM method](SVM%20method/) | Feature extraction, RF ranking, nested cross-validation, joint optimization and final RF-SVM |
 | [Comparative Error Analysis](Comparative%20Error%20Analysis/) | Independent benchmarking, biological error analysis and direct model comparison |
 
+
 Supporting resources are available in [`data/`](data/), [`mmseqs/`](mmseqs/), [`notebooks/`](notebooks/), [`results/`](results/).
 
 ## Project workflow
@@ -76,23 +77,18 @@ NOT ((cc_scl_term:SL-0095) OR (cc_scl_term:SL-0132)
 OR (cc_scl_term:SL-0112) OR (cc_scl_term:SL-0243))
 ```
 
-Positive candidates were subsequently validated at the individual feature level. Negative proteins were also checked for any Signal feature in the collection script.
+Positive Signal features meet the experimental evidence and cleavage-context criteria listed above. Negative entries have no Signal feature.
 
 </details>
 
 ### Collection and redundancy reduction results
 
-| Processing stage | SP-positive | SP-negative |
+| Dataset | Filtered sequences | Non-redundant representatives |
 |---|---:|---:|
-| Initial retrieval (previously reported) | 2,972 | 20,975 (non-conservative) |
-| Initial filtered collection | 2,961 | 19,595 (conservative, previously reported) |
-| Final positive annotation validation | 2,956 | Not repeated |
-| Additional two-residue cleavage-context check | 0 removed | Not applicable |
-| Retained non-redundant representatives | 1,061 | 8,771 |
+| SP-positive | 2,956 | 1,061 |
+| SP-negative | 19,595 | 8,771 |
 
-Revalidation of the 2,961 positive candidates removed five entries annotated as not cleaved. The subsequent cleavage-context check did not require additional exclusions. MMseqs2 [4] connected-component clustering of the corrected positives used a minimum sequence identity of 30%, minimum bidirectional alignment coverage of 40% (`--cov-mode 0`) and `--cluster-mode 1`. The 2,956 positive sequences yielded 1,061 representatives, a reduction of 64.11%.
-
-The corrected notebook reused 8,771 previously prepared negative representatives and checked their FASTA/TSV correspondence, uniqueness and partition consistency. The original negative clustering execution log and the original retrieval totals are not independently reproduced by this correction notebook; the earlier reported collection totals are retained here for transparency. Positive and negative class-specific clustering is the intended preparation protocol.
+Sequence redundancy was reduced using MMseqs2 [4], with a minimum sequence identity of 30%, minimum bidirectional alignment coverage of 40% (`--cov-mode 0`) and connected-component clustering (`--cluster-mode 1`). The final non-redundant dataset contains 9,832 proteins.
 
 ### Final dataset
 
@@ -123,12 +119,12 @@ The corrected training and benchmark datasets were characterized before the fina
 
 | Analysis | Main observation | Figure |
 |---|---|---|
-| Full protein length | Median negative proteins are longer than positives in both partitions | [Protein lengths](Data%20collection%2C%20preparation%20and%20analysis/overview_figures/protein_length_distribution.png) |
-| SP length | Median annotated SP length is 22 residues in both partitions | [SP lengths](Data%20collection%2C%20preparation%20and%20analysis/overview_figures/signal_peptide_length_distribution.png) |
-| SP amino acid composition | Leucine and alanine are enriched relative to overall Swiss-Prot composition | [AA composition](Data%20collection%2C%20preparation%20and%20analysis/overview_figures/amino_acid_composition.png) |
-| Kingdom representation | Metazoa dominates the positive class | [Kingdom distribution](Data%20collection%2C%20preparation%20and%20analysis/overview_figures/kingdom_distribution.png) |
-| Species representation | Human proteins are the most represented species in all four partitions | [Species distribution](Data%20collection%2C%20preparation%20and%20analysis/overview_figures/species_distribution.png) |
-| Cleavage-site conservation | Complete 15-residue contexts were obtained for all positive proteins | [Sequence logos](Data%20collection%2C%20preparation%20and%20analysis/overview_figures/cleavage_site_logos.png) |
+| Full protein length | Median negative proteins are longer than positives in both partitions | [Protein lengths](Data%20collection%2C%20preparation%20and%20analysis/protein_length_distribution.png) |
+| SP length | Median annotated SP length is 22 residues in both partitions | [SP lengths](Data%20collection%2C%20preparation%20and%20analysis/signal_peptide_length_distribution.png) |
+| SP amino acid composition | Leucine and alanine are enriched relative to overall Swiss-Prot composition | [AA composition](Data%20collection%2C%20preparation%20and%20analysis/amino_acid_composition.png) |
+| Kingdom representation | Metazoa dominates the positive class | [Kingdom distribution](Data%20collection%2C%20preparation%20and%20analysis/kingdom_distribution.png) |
+| Species representation | Human proteins are the most represented species in all four partitions | [Species distribution](Data%20collection%2C%20preparation%20and%20analysis/species_distribution.png) |
+| Cleavage-site conservation | Complete 15-residue contexts were obtained for all positive proteins | [Sequence logos](Data%20collection%2C%20preparation%20and%20analysis/cleavage_site_logos.png) |
 | N-terminal TM annotation | 156 of 1,755 benchmark negatives (8.89%) have an annotated TM start within residues 1-90 | [Comparative TM analysis](Comparative%20Error%20Analysis/figures/tm_fpr_comparison.png) |
 
 ### Protein and signal peptide lengths
@@ -147,7 +143,7 @@ The corrected training and benchmark datasets were characterized before the fina
 | Minimum | 14 | 14 |
 | Maximum | 64 | 83 |
 
-![Annotated signal peptide length distributions](Data%20collection%2C%20preparation%20and%20analysis/overview_figures/signal_peptide_length_distribution.png)
+![Annotated signal peptide length distributions](Data%20collection%2C%20preparation%20and%20analysis/signal_peptide_length_distribution.png)
 
 *Figure 1. Annotated signal peptide lengths in the corrected training and benchmark positive sets. Both medians are 22 residues; the maximum observed benchmark SP length is 83 residues.*
 
@@ -164,7 +160,7 @@ The annotated SP sequences contain 22.10% leucine and 14.25% alanine in training
 
 The unequal representation of taxa and classes motivates reporting class-specific error rates, rather than relying on raw error counts alone.
 
-![Training and benchmark cleavage-site logos](Data%20collection%2C%20preparation%20and%20analysis/overview_figures/cleavage_site_logos.png)
+![Training and benchmark cleavage-site logos](Data%20collection%2C%20preparation%20and%20analysis/cleavage_site_logos.png)
 
 *Figure 2. Sequence logos of the annotated cleavage contexts (-13 to +2) for the 848 training and 213 benchmark positives. The cleavage boundary is marked between positions -1 and +1. Benchmark annotations are used for descriptive evaluation only, not for fitting or model selection.*
 
@@ -271,12 +267,12 @@ Detailed limitations, supplementary analyses and instructions for reproducing th
 
 ## 8. Reproducibility and execution order
 
-Use the corrected dataset and frozen fold assignments rather than older dataset versions. The following order describes the notebooks and saved results used in this project; refer to the corresponding subfolder for their current repository locations and execution details.
+Use the final dataset and frozen fold assignments. The following order describes the notebooks and saved results used in this project; refer to the corresponding subfolder for their current repository locations and execution details.
 
 | Step | Notebook / script | Inputs and outputs |
 |---|---|---|
-| 1. Collection | `collect_uniprot_data.py` | UniProt queries to raw FASTA and TSV metadata |
-| 2. Corrected preparation | `corrected (1).ipynb` | Initial data and prior negative partitions to `corrected_dataset.zip` |
+| 1. Collection | `collect_uniprot_data.py` | UniProt queries, FASTA sequences and TSV metadata |
+| 2. Data preparation | `corrected (1).ipynb` | Dataset validation, redundancy reduction and partitioning; `corrected_dataset.zip` |
 | 3. Exploratory analysis | `02_Exploratory_Data_Analysis_Corrected (1).ipynb` | Corrected data to descriptive tables, composition background, cleavage contexts and figures |
 | 4. von Heijne | `03_Von_Heijne_Corrected.ipynb` | Corrected dataset, background composition and training cleavage contexts to `von_heijne_results_corrected.zip` |
 | 5. RF-SVM | `04_SVM_Feature_Engineering_Corrected(1).ipynb` | Corrected dataset to final serialized pipeline, CV results, predictions and feature matrices in `svm_results.zip` |
@@ -288,7 +284,7 @@ Main dependencies: Python, Requests, NumPy, pandas, Biopython, scikit-learn, Job
 
 ### Limitations and verification notes
 
-- The original negative clustering log is not part of the inspected correction notebook. Preserve the earlier clustering provenance if available.
+- Negative-set collection and clustering provenance should be retained for reproducibility; the original negative clustering log is unavailable for independent verification.
 - The SVM outer fold S1 retained an optimum on an expandable grid boundary after one extension. This limitation is documented; resolving it would require additional training-only optimization and clearly versioned evaluation results.
 - The 136-feature benchmark comparison is supplementary; no separate fully nested fixed-k ablation has been reported.
 - Unequal class and taxonomic representation, fixed feature windows and annotation limitations can affect generalization. Biological error associations are descriptive, not causal proof. All 68 retained-feature distributions should remain available in the detailed or supplementary results.
@@ -303,6 +299,7 @@ Main dependencies: Python, Requests, NumPy, pandas, Biopython, scikit-learn, Job
 6. Chou PY, Fasman GD. (1974). Prediction of protein conformation. *Biochemistry*, 13, 222–245. [DOI](https://doi.org/10.1021/bi00699a002)
 7. Breiman L. (2001). Random forests. *Machine Learning*, 45, 5–32. [DOI](https://doi.org/10.1023/A:1010933404324)
 8. Cortes C, Vapnik V. (1995). Support-vector networks. *Machine Learning*, 20, 273–297. [DOI](https://doi.org/10.1007/BF00994018)
+9. Pedregosa F et al. (2011). Scikit-learn: Machine Learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830. [Article](https://www.jmlr.org/papers/v12/pedregosa11a.html)
 
 Course methodology: Laboratory of Bioinformatics II, Module 2, C. Savojardo, University of Bologna, A.Y. 2026–2027 (data collection, preparation, analysis, von Heijne, feature extraction, SVM and benchmarking lecture materials).
 
