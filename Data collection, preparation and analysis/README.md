@@ -53,59 +53,43 @@ The datasets are stored in both **TSV** and **FASTA** formats.
 
 Exploratory data analysis was performed on the non-redundant datasets and on the final training and benchmark sets.
 
-The analysis included:
-
-- Amino-acid composition of signal peptides.
-- Comparison with reviewed eukaryotic signal peptides from SwissProt.
-- Protein-length distributions.
-- Positive vs. negative protein-length comparison.
-- Signal-peptide-length distributions.
-- Taxonomic composition at kingdom level.
-- Most represented species in the training and benchmark sets.
-- Sequence-logo analysis around the signal-peptide cleavage site.
-- Comparison of training and benchmark distributions to evaluate whether the 80/20 split preserved the main characteristics of the dataset.
+The analysis aimed to characterize the datasets and evaluate whether the 80/20 split preserved their main biological and statistical properties.
 
 ### 1. Amino-acid Composition
 
-Comparison of amino-acid frequencies between the training set, benchmark set, and reviewed SwissProt sequences.
+Comparison of amino-acid composition across the training dataset, benchmark dataset, and reviewed SwissProt sequences.
 
-![Amino-acid composition](aa_composition.png)
+![Amino-acid composition](./amino_acid_composition.png)
 
-### 2. N-terminal Amino-acid Composition
+### 2. Protein Length Distribution
 
-Analysis of amino-acid composition in the N-terminal region of protein sequences.
+Analysis and comparison of protein-length distributions in positive and negative datasets.
 
-![N-terminal amino-acid composition](N-Terminal%20AA%20composition_A.png)
+![Protein length distribution](./protein_length_distribution.png)
 
-### 3. Taxonomic Distribution
+### 3. Signal Peptide Length Distribution
 
-Analysis of the taxonomic composition of the datasets.
+Comparison of signal peptide lengths across the training and benchmark datasets.
 
-![Taxonomic distribution](taxonomic.png)
+![Signal peptide length distribution](./signal_peptide_length_distribution.png)
 
-### 4. Benchmark Kingdom Distribution
+### 4. Kingdom Distribution
 
-Distribution of protein sequences across different taxonomic kingdoms in the benchmark dataset.
+Analysis of the taxonomic composition of the datasets at the kingdom level.
 
-![Benchmark kingdom distribution](benchmark_kingdom.png)
+![Kingdom distribution](./kingdom_distribution.png)
 
-### 5. Benchmark Species Distribution
+### 5. Species Distribution
 
-Analysis of the most represented species in the benchmark dataset.
+Analysis of the most represented species in the training and benchmark datasets.
 
-![Benchmark species distribution](benchmark_species.png)
+![Species distribution](./species_distribution.png)
 
-### 6. Cluster Population Distribution
+### 6. Cleavage-site Sequence Logos
 
-Analysis of sequence cluster sizes during dataset preparation.
+Visualization of amino-acid conservation and sequence preferences around the signal peptide cleavage site.
 
-![Cluster population distribution](cluster%20population%20plot.png)
-
-### 7. Sequence Logo
-
-Visualization of amino-acid conservation around the signal-peptide cleavage site.
-
-![Sequence logo](Sequence%20logo.png)
+![Cleavage-site sequence logos](./cleavage_site_logos.png)
 
 ---
 
