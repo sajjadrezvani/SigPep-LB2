@@ -24,8 +24,8 @@ This root README provides a concise overview of the project and its principal fi
 | [SVM method](SVM%20method/) | Feature extraction, RF ranking, nested cross-validation, joint optimization and final RF-SVM |
 | [Comparative Error Analysis](Comparative%20Error%20Analysis/) | Independent benchmarking, biological error analysis and direct model comparison |
 
+Supporting resources are available in [`data/`](data/), [`notebooks/`](notebooks/), [`results/`](results/).
 
-Supporting resources are available in [`data/`](data/), [`mmseqs/`](mmseqs/), [`notebooks/`](notebooks/).
 ## Project workflow
 
 The main workflow follows the laboratory guidelines:
@@ -55,11 +55,17 @@ The main workflow follows the laboratory guidelines:
 | Final parameters | Threshold = 8.468930 | n = 22, k = 68, C = 4, gamma = 0.014706 |
 | Cross-validation MCC (mean ± SE) | 0.6914 ± 0.0137 | 0.8788 ± 0.0080 |
 
+The final von Heijne PSWM was constructed from all 848 positive training proteins. The heatmap shows the log2-odds weights for each amino acid at positions -13 to +2 relative to the cleavage site. Positive weights favor a candidate cleavage context, while negative weights penalize it. The model uses the final training-derived decision threshold of 8.468930.
+
+![Final von Heijne production weight matrix](von%20Heijne%20method/von_heijne_results/production_pswm_heatmap.png)
+
+*Figure 1. Final von Heijne position-specific weight matrix (20 × 15). The dashed line marks the cleavage boundary between positions -1 and +1.*
+
 Random Forest is used only for feature selection; the final classification is performed by SVM. The 68-feature model was selected using training-only validation MCC (0.88770). Its benchmark MCC was 0.8513, compared with 0.8505 for the separately optimized 136-feature baseline. Both achieved 97.21% accuracy, supporting a 50% reduction in dimensionality without an appreciable performance loss.
 
 ![Final SVM feature selection](SVM%20method/svm_results/plots/final_svm/final_feature_selection.png)
 
-*Figure 1. Best mean validation MCC for each candidate feature subset size.*
+*Figure 2. Best mean validation MCC for each candidate feature subset size.*
 
 ## Independent benchmarking results
 
@@ -78,7 +84,7 @@ Random Forest is used only for feature selection; the final classification is pe
 
 ![Independent benchmark confusion matrices](Comparative%20Error%20Analysis/figures/benchmark_confusion_matrices.png)
 
-*Figure 2. Absolute and normalized confusion matrices on the common independent benchmark.*
+*Figure 3. Absolute and normalized confusion matrices on the common independent benchmark.*
 
 ## Biological error analysis
 
@@ -91,7 +97,7 @@ Random Forest is used only for feature selection; the final classification is pe
 
 ![Transmembrane-related false-positive rates](Comparative%20Error%20Analysis/figures/tm_fpr_comparison.png)
 
-*Figure 3. Overall and TM-stratified false-positive rates for both final models.*
+*Figure 4. Overall and TM-stratified false-positive rates for both final models.*
 
 - **von Heijne:** missed signal peptides show less typical cleavage-site motifs, including reduced alanine frequency at positions -3 and -1.
 - **RF-SVM:** false negatives tend to exhibit weaker, shorter or later hydrophobic patterns, reduced leucine and alanine composition, higher charged-residue content and longer signal peptides.
@@ -101,7 +107,7 @@ These are descriptive biological associations, not proven causes of individual p
 
 ![Shared and model-specific errors](Comparative%20Error%20Analysis/figures/paired_error_overlap.png)
 
-*Figure 4. Overlap of classification errors: 117 unique to von Heijne, 34 unique to RF-SVM and 21 shared. Both models correctly classify 1,796 proteins.*
+*Figure 5. Overlap of classification errors: 117 unique to von Heijne, 34 unique to RF-SVM and 21 shared. Both models correctly classify 1,796 proteins.*
 
 ## Conclusion
 
