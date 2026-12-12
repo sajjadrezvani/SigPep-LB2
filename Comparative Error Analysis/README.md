@@ -327,16 +327,6 @@ Key numerical exports in that archive:
 
 The full export also contains five supplementary feature-distribution figures covering the remaining 58 retained features. Earlier plots and the standardized-feature-difference table from a previous version of the analysis were left in the export after the shorter feature-analysis cell was run; they are not used in this README. The selected figures are unmodified PNGs from the latest export. No new model was fitted, and no numerical result was adjusted to match an earlier group's report.
 
-### Course guideline coverage
 
-| Requirement | Implemented and executed |
-|---|---|
-| Compare the final models on the same independent benchmark | Sections 1–2 |
-| Analyze overall and TM-related false positives for both models | Section 3 |
-| Compare expected, TP and FN cleavage-site logos for von Heijne | Section 4 |
-| Compare training-positive, TP and FN N-terminal composition and SP lengths for RF-SVM | Sections 5.1–5.2 |
-| Compare distributions of all features adopted in final SVM | Section 5.3 and original supplementary export |
-| Investigate FP and FN across taxa/species for both methods | Section 6 |
-| Compare error profiles and discuss biological limitations | Sections 7–8 |
 
 **Course references:** `05-Benchmarking and analysis of results.pdf`, slides 2–8; lecture of 21 October 2026 (`LB2 - 26-10-21.docx`), especially the discussion of false-positive denominators, cleavage-site logos, retained SVM features and the order of the final Results and Discussion. These materials are the basis for the required analyses. The paired comparison and McNemar test are supplementary.
