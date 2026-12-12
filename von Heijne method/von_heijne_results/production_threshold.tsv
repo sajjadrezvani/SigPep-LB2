@@ -1,0 +1,2 @@
+Threshold	Training_Folds	Validation_Fold	Training_Positive	Validation_Precision	Validation_Recall	Validation_F1
+8.468930450832472	0,1,2,3	4	679	0.6792452830188679	0.8520710059171598	0.7559055118110236
