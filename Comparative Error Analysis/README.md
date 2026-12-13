@@ -304,7 +304,6 @@ Important limitations are the class imbalance, small FN groups (43 and 35), uneq
 
 ## 9. Reproducibility and supplementary results
 
-The executed notebook is `05_Comparative_Error_Analysis_Von_Heijne_RF_SVM (1).ipynb`. It consumes the corrected dataset ZIP and the exported final-model results for von Heijne and RF-SVM, and produces `comparative_error_analysis.zip`. The present README and its nine selected figures are based on the latest supplied archive, `comparative_error_analysis(1).zip`.
 
 Key numerical exports in that archive:
 
@@ -322,8 +321,4 @@ Key numerical exports in that archive:
 | `errors_by_kingdom.tsv`, `errors_by_species.tsv`, `species_name_mapping.tsv` | Taxonomic error rates and name mapping |
 | `paired_benchmark_predictions_with_errors.tsv` | Accession-level predictions and error classes |
 | `paired_error_overlap.tsv`, `paired_mcnemar_test.tsv` | Paired error comparison and test |
-
-The full export also contains five supplementary feature-distribution figures covering the remaining 58 retained features. Earlier plots and the standardized-feature-difference table from a previous version of the analysis were left in the export after the shorter feature-analysis cell was run; they are not used in this README. The selected figures are unmodified PNGs from the latest export. No new model was fitted, and no numerical result was adjusted to match an earlier group's report.
-
-
 
