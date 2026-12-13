@@ -461,7 +461,6 @@ The following figures summarize nested cross-validation and hyperparameter selec
 |---|---|
 | `outer_test_mcc.png` | Test MCC by fold and mean ± SE |
 | `nested_cv_mean_se.png` | Performance metrics averaged across five outer tests |
-| `feature_selection_all_folds.png` | Separate per-k inner validation curves in one figure |
 | `feature_selection_comparison.png` | All five per-k inner validation curves on a shared axis |
 
 The shared-axis comparison uses per-k validation scores rounded to five decimal places.
@@ -472,8 +471,6 @@ Each per-k point is the best mean inner MCC across tested `C` and gamma values f
 ![Outer test mcc](svm_results/plots/outer_test_mcc.png)
 
 ![Nested cv mean se](svm_results/plots/nested_cv_mean_se.png)
-
-![Feature selection all folds](svm_results/plots/feature_selection_all_folds.png)
 
 ![Feature selection comparison](svm_results/plots/feature_selection_comparison.png)
 
@@ -561,48 +558,8 @@ The 68 selected features are distributed across the following biological categor
 
 Regional composition accounts for 57 of the 68 excluded features. All hydrophobicity, secondary structure propensity and small-residue fraction features were retained. This suggests that the final ranking favors these physicochemical descriptors, although retention percentage also depends on the number, redundancy and variability of candidate features in each family.
 
-### 8.3. Complete list of selected features
 
-The following table gives the actual final ranking (not the rankings in every individual CV fit). Fold-specific rankings may differ.
-
-| Rank | Feature | Rank | Feature |
-|---:|---|---:|---|
-| 1 | `hydro_max` | 35 | `small_6_15` |
-| 2 | `hydro_mean` | 36 | `aa_1_10_F` |
-| 3 | `hydro_run_length` | 37 | `small_1_10` |
-| 4 | `aa_N_L` | 38 | `proline_6_15` |
-| 5 | `hydro_max_window_start` | 39 | `positive_1_10` |
-| 6 | `aa_11_20_L` | 40 | `aa_N_V` |
-| 7 | `aa_1_10_L` | 41 | `aa_1_10_W` |
-| 8 | `hydro_run_start` | 42 | `aa_11_20_K` |
-| 9 | `sheet_mean` | 43 | `aa_N_G` |
-| 10 | `sheet_max` | 44 | `small_31_40` |
-| 11 | `positive_6_15` | 45 | `proline_26_35` |
-| 12 | `turn_mean` | 46 | `count_K` |
-| 13 | `positive_11_20` | 47 | `aa_N_S` |
-| 14 | `net_charge` | 48 | `proline_21_30` |
-| 15 | `aa_11_20_A` | 49 | `small_26_35` |
-| 16 | `aa_N_E` | 50 | `aa_N_I` |
-| 17 | `turn_max` | 51 | `aa_21_30_P` |
-| 18 | `aa_1_10_D` | 52 | `small_21_30` |
-| 19 | `helix_mean` | 53 | `aa_N_K` |
-| 20 | `aa_21_30_L` | 54 | `aa_11_20_E` |
-| 21 | `aa_N_N` | 55 | `positive_21_30` |
-| 22 | `aa_N_D` | 56 | `aa_N_C` |
-| 23 | `aa_N_A` | 57 | `aa_N_P` |
-| 24 | `aa_1_10_E` | 58 | `aa_21_30_I` |
-| 25 | `helix_max` | 59 | `aa_21_30_E` |
-| 26 | `small_16_25` | 60 | `aa_31_40_G` |
-| 27 | `positive_16_25` | 61 | `aa_31_40_C` |
-| 28 | `aa_11_20_R` | 62 | `aa_31_40_P` |
-| 29 | `count_R` | 63 | `aa_1_10_A` |
-| 30 | `small_11_20` | 64 | `aa_11_20_V` |
-| 31 | `aa_N_R` | 65 | `aa_11_20_C` |
-| 32 | `aa_N_W` | 66 | `aa_31_40_A` |
-| 33 | `aa_31_40_L` | 67 | `positive_26_35` |
-| 34 | `aa_N_F` | 68 | `aa_21_30_A` |
-
-### 8.4. Final model plots
+### 8.3. Final model plots
 
 The following figures summarize the final hyperparameter search and RF feature ranking:
 
@@ -611,7 +568,6 @@ The following figures summarize the final hyperparameter search and RF feature r
 | `final_feature_selection.png` | Best five-fold validation MCC per k; optimum at 68 |
 | `final_hyperparameter_heatmaps.png` | Mean validation MCC for C and gamma multiplier at each k |
 | `final_rf_top20_features.png` | Top 20 RF importance values from the full training fit |
-| `final_selected_features.png` | 68 selected and 68 excluded features |
 | `final_feature_categories.png` | Selected and excluded counts per biological feature family |
 
 ![Final feature selection](svm_results/plots/final_svm/final_feature_selection.png)
@@ -619,8 +575,6 @@ The following figures summarize the final hyperparameter search and RF feature r
 ![Final hyperparameter heatmaps](svm_results/plots/final_svm/final_hyperparameter_heatmaps.png)
 
 ![Final rf top20 features](svm_results/plots/final_svm/final_rf_top20_features.png)
-
-![Final selected features](svm_results/plots/final_svm/final_selected_features.png)
 
 ![Final feature categories](svm_results/plots/final_svm/final_feature_categories.png)
 
@@ -683,25 +637,15 @@ There are 1,913 correct predictions and 55 incorrect predictions. Among the 213 
 
 Differences use the displayed rounded values. Recall shows the largest decline (3.93 percentage points), whereas specificity remains almost unchanged. This indicates that detecting SP-positive proteins was more challenging in the benchmark than in nested CV. It does not by itself prove overfitting; differences in sequence characteristics, taxa and SP lengths could also contribute and require dedicated error analysis.
 
-### 9.4. What each reported MCC represents
 
-| Stage | Data used for evaluation | Model(s) evaluated | MCC | Purpose |
-|---|---|---|---|---|
-| Nested CV | Five outer test folds within training | One refitted model per outer fold | 0.8788 ± 0.0080 | Estimate performance of the full selection procedure |
-| Final five-fold optimization | Five validation folds within training | Five fits per hyperparameter combination | 0.88770 | Choose production hyperparameters |
-| Independent benchmark | 1,968 held-out proteins | One frozen production model | 0.8513 | Assess the final model on held-out data |
-
-### 9.5. Benchmark plots
+### 9.4. Benchmark plots
 
 | Plot file (under `svm_results/plots/benchmark/`) | Interpretation |
 |---|---|
 | `benchmark_confusion_matrices.png` | Absolute and row-normalized confusion matrices |
-| `benchmark_classification_by_class.png` | Correct and incorrect classifications by actual class |
 | `cv_vs_benchmark_performance.png` | Nested CV mean ± SE vs single benchmark scores |
 
 ![Benchmark confusion matrices](svm_results/plots/benchmark/benchmark_confusion_matrices.png)
-
-![Benchmark classification by class](svm_results/plots/benchmark/benchmark_classification_by_class.png)
 
 ![Cv vs benchmark performance](svm_results/plots/benchmark/cv_vs_benchmark_performance.png)
 
@@ -769,16 +713,14 @@ The primary production model remains the 68-feature RF-SVM because it was select
 |---|---|
 | `benchmark_performance_k68_vs_k136.png` | All seven benchmark metrics for both models |
 | `confusion_matrix_k68_vs_k136.png` | Absolute and normalized confusion matrices for both models |
-| `benchmark_errors_k68_vs_k136.png` | FP and FN counts for both models |
-| `model_dimensionality_comparison.png` | Number of retained features: 68 vs 136 |
+
+
 
 ![Benchmark performance k68 vs k136](svm_results/plots/feature_selection_comparison/benchmark_performance_k68_vs_k136.png)
 
 ![Confusion matrix k68 vs k136](svm_results/plots/feature_selection_comparison/confusion_matrix_k68_vs_k136.png)
 
-![Benchmark errors k68 vs k136](svm_results/plots/feature_selection_comparison/benchmark_errors_k68_vs_k136.png)
 
-![Model dimensionality comparison](svm_results/plots/feature_selection_comparison/model_dimensionality_comparison.png)
 
 ## 11. Conclusions and limitations
 
