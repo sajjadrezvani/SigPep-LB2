@@ -95,7 +95,7 @@ Each protein is represented by **D = 136 numerical candidate features**. The bas
 For every fitting subset, compute the median annotated signal peptide length among positive training proteins:
 
 $$
-n = \left\lfloor \operatorname{median}(\text{SP lengths of fitting positives}) + 0.5 \right\rfloor
+n = \left\lfloor \mathrm{median}(\text{SP lengths of fitting positives}) + 0.5 \right\rfloor
 $$
 
 The annotated cleavage position corresponds to SP length because the validated SP annotations begin at residue 1. The integer rounding rule is nearest integer with half-integers rounded up. The same training-derived `n` is applied to all positive and negative sequences in the corresponding fit, validation or test subset.
@@ -257,7 +257,6 @@ rf.fit(X, fit.label)
 ranking = X.columns[np.argsort(-rf.feature_importances_, kind="stable")].tolist()
 cols = ranking[:k]
 ```
-
 One RF ranking is reused for every tested `k`, `C` and gamma combination within that fitting subset. A new ranking is computed whenever the fitting data change.
 
 | Stage | RF fits |
