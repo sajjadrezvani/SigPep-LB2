@@ -7,7 +7,7 @@
 
 This analysis compares the two final signal peptide (SP) classifiers and investigates the biological characteristics associated with incorrect predictions. The aim is not merely to count errors, but to explain the limitations of each approach using the sequence properties and annotations of the same held-out proteins.
 
-Following the course instructions, the analysis first compares the quantitative performance of the two models, then investigates false positives (FP), false negatives (FN) and taxonomic error patterns. For false positives, particular attention is given to N-terminal transmembrane (TM) helices. For false negatives, the von Heijne analysis focuses on cleavage-site context, whereas the RF-SVM analysis focuses on N-terminal composition, SP length and the features actually retained in the final model. Training positives provide a biological reference, not an additional test set.
+The analysis first compares the quantitative performance of the two models, then investigates false positives (FP), false negatives (FN) and taxonomic error patterns. For false positives, particular attention is given to N-terminal transmembrane (TM) helices. For false negatives, the von Heijne analysis focuses on cleavage-site context, whereas the RF-SVM analysis focuses on N-terminal composition, SP length and the features actually retained in the final model. Training positives provide a biological reference, not an additional test set.
 
 ### Dataset and final model configurations
 
@@ -17,7 +17,7 @@ Following the course instructions, the analysis first compares the quantitative 
 | Independent benchmark | 213 | 1,755 | 1,968 |
 | Total | 1,061 | 8,771 | 9,832 |
 
-Both models use the corrected non-redundant dataset and the same predefined training folds. Benchmark accessions, ground-truth labels, training fold assignments and relevant metadata were checked against the saved predictions; the training and benchmark sets share no accessions. The notebook also checked that the SVM feature matrices match the accession sets and feature ranking and contain finite numerical values. All implemented input checks passed.
+Both models use the same non-redundant dataset and predefined training folds. The training and benchmark sets share no accessions.
 
 | Configuration | von Heijne | Final RF-SVM |
 |---|---|---|
@@ -28,7 +28,7 @@ Both models use the corrected non-redundant dataset and the same predefined trai
 | Final parameters | Threshold = 8.468930 | n = 22, k = 68, C = 4, gamma = 1/68 |
 | Feature selection | Not applicable | Random Forest (500 trees, random state 0) |
 
-The final models were trained using the training partition only. No parameters, thresholds, feature rankings or scalers were fitted to benchmark data. The analysis uses the saved predictions of the frozen models, not the supplementary SVM with 136 features. Random Forest is a feature selector, not the final classifier.
+The final models were trained using the training partition only. No parameters, thresholds, feature rankings or scalers were fitted to benchmark data. The comparison focuses on the two final classifiers, including the RF-SVM with 68 selected features. Random Forest is a feature selector, not the final classifier.
 
 ## 2. Quantitative comparison
 
@@ -50,7 +50,7 @@ RF-SVM achieves a higher mean MCC and higher mean values for all other reported 
 
 ### 2.2. Independent benchmarking
 
-The final classifiers were evaluated on the same 1,968 proteins. Metrics were recalculated from the paired predictions. Because only 213 benchmark proteins are SP-positive (10.82%), MCC, F1, precision and recall are especially informative alongside accuracy.
+The final classifiers were evaluated on the same 1,968 proteins. Because only 213 benchmark proteins are SP-positive (10.82%), MCC, F1, precision and recall are especially informative alongside accuracy.
 
 | Metric | von Heijne | RF-SVM | RF-SVM minus von Heijne |
 |---|---:|---:|---:|
@@ -83,7 +83,7 @@ RF-SVM reduces the total number of errors by 83 (60.14%), with 75 fewer FP (78.9
 
 ### Biological rationale and methodology
 
-Both cleavable signal peptides and membrane-spanning segments can contain hydrophobic amino-acid stretches. An N-terminal TM helix may therefore resemble the SP hydrophobic H-region, making it a challenging negative example for both classifiers. Following the professor's recommendation, we evaluate not just the fraction of false positives with a TM annotation, but also the error rate within the TM-negative population.
+Both cleavable signal peptides and membrane-spanning segments can contain hydrophobic amino-acid stretches. An N-terminal TM helix may therefore resemble the SP hydrophobic H-region, making it a challenging negative example for both classifiers. Both the fraction of false positives with a TM annotation and the error rate within the TM-annotated negative population are evaluated.
 
 The benchmark includes 156 negative proteins with an annotated TM helix starting within the first 90 residues (8.89% of negatives) and 1,599 without such an annotation. The latter category does not guarantee absence of all TM helices: it only means no recorded helix start meets the first-90-residue criterion. TM annotations are used for retrospective interpretation, not as classifier inputs.
 
@@ -122,7 +122,7 @@ The fraction of FP with TM is **higher** for RF-SVM (45.00% vs. 36.84%) despite 
 
 ### Methodology
 
-The von Heijne method models local sequence patterns near the cleavage site. We therefore extracted experimentally annotated 15-residue cleavage contexts from training positives (848), benchmark TP (170) and benchmark FN (43). Each context includes the last 13 SP residues (positions -13 through -1) and the first two mature-protein residues (+1 and +2). There is no position 0. Contexts were validated against accession, annotated cleavage position, sequence length and the earlier exported benchmark contexts.
+The von Heijne method models local sequence patterns near the cleavage site. We therefore extracted experimentally annotated 15-residue cleavage contexts from training positives (848), benchmark TP (170) and benchmark FN (43). Each context includes the last 13 SP residues (positions -13 through -1) and the first two mature-protein residues (+1 and +2). There is no position 0.
 
 Sequence logos were calculated on the same information-content scale, using observed position-specific amino-acid frequencies and information R(j) = log2(20) - H(j), with H(j) the Shannon entropy of the residue distribution. Letter heights represent residue frequency multiplied by R(j). These are descriptive logos of annotated contexts, not predicted cleavage sites, and no small-sample correction was applied.
 
@@ -149,11 +149,11 @@ Together, these patterns suggest that successfully detected SPs more closely res
 
 ## 5. RF-SVM false-negative analysis: N-terminal sequence features
 
-The final RF-SVM retains 68 of 136 candidate features. Its 35 FN are compared with 178 benchmark TP and the same 848 training positives. This is the three-group analysis required for SVM. All values are evaluated in their original units, with no benchmark-fitted scaling or feature selection.
+The final RF-SVM retains 68 of 136 candidate features. Its 35 FN are compared with 178 benchmark TP and the same 848 training positives. All values are evaluated in their original units, with no benchmark-fitted scaling or feature selection.
 
 ### 5.1. N-terminal amino-acid composition
 
-The model-specific baseline composition length is n = 22, the median SP length of training positives. This is distinct from k = 68, the number of retained numerical features. The comparison uses all 20 amino acids in the first 22 residues, including the five baseline composition variables not selected by RF, for a complete biological profile. The categories are the descriptive grouping used in the notebook: apolar (G,A,V,P,L,I,M), aromatic (F,W,Y), polar (S,T,C,N,Q,H) and charged (D,E,K,R). These categories are not identical to the Kyte-Doolittle hydropathy scale.
+The model-specific baseline composition length is n = 22, the median SP length of training positives. This is distinct from k = 68, the number of retained numerical features. The comparison uses all 20 amino acids in the first 22 residues, including the five baseline composition variables not selected by RF, for a complete biological profile. The amino acids are grouped into four biochemical categories: apolar (G,A,V,P,L,I,M), aromatic (F,W,Y), polar (S,T,C,N,Q,H) and charged (D,E,K,R). These categories are not identical to the Kyte-Doolittle hydropathy scale.
 
 ![N-terminal amino acid composition](figures/svm_nterminal_aa_composition.png)
 
@@ -256,7 +256,7 @@ RF-SVM reduces the FPR in every kingdom represented in this benchmark. The large
 
 ### 6.2. Species-level comparison
 
-The notebook calculates rates for all 146 species-name groups represented in the benchmark. Organism names are normalized to a genus-species name where the heuristic can identify a binomial; otherwise the original name is retained. The mapping is exported for traceability. This is not a taxonomic-ID-based normalization, so the 146 groups should not be interpreted as a verified biological species count. The original species plots display up to 15 groups with at least 10 examples of the relevant class; all groups remain in the full exported table.
+Error rates were calculated for all 146 species-name groups represented in the benchmark. Organism names were normalized to genus and species where a binomial could be identified; otherwise, the original name was retained. As this grouping is based on names rather than taxonomic IDs, the 146 groups do not represent a verified biological species count. Species-level plots display up to 15 groups with at least 10 examples of the relevant class; results for all groups are provided in the supplementary table.
 
 | Species | Negatives | Positives | von Heijne FPR | RF-SVM FPR | von Heijne FNR | RF-SVM FNR |
 |---|---:|---:|---:|---:|---:|---:|
@@ -268,7 +268,7 @@ The notebook calculates rates for all 146 species-name groups represented in the
 | Drosophila melanogaster | 83 | 6 | 2.41% | 1.20% | 33.33% | 33.33% |
 | Rattus norvegicus | 45 | 15 | 8.89% | 2.22% | 20.00% | 20.00% |
 
-These examples include the six most abundant species-name groups plus *R. norvegicus*, which has 15 positives. For humans, RF-SVM reduces FP from 38 to six and FN from 11 to nine. For mice, it reduces FP from 20 to four. For yeast (*S. cerevisiae*), both models have the same counts, although this does not imply identical misclassified accessions. Several species have very few positive examples, so apparently perfect sensitivity based on one or two observations is not evidence of reliable species-wide performance. In particular, only human and rat groups meet the notebook's 10-positive threshold for the species FNR plot.
+These examples include the six most abundant species-name groups plus *R. norvegicus*, which has 15 positives. For humans, RF-SVM reduces FP from 38 to six and FN from 11 to nine. For mice, it reduces FP from 20 to four. For yeast (*S. cerevisiae*), both models have the same counts, although this does not imply identical misclassified accessions. Several species have very few positive examples, so apparently perfect sensitivity based on one or two observations is not evidence of reliable species-wide performance. In particular, only human and rat groups meet the minimum of 10 positive examples for the species FNR plot.
 
 ## 7. Paired error comparison (supplementary)
 
@@ -300,12 +300,11 @@ An exact two-sided McNemar test, based on the 117 versus 34 discordant correctne
 
 The classical PSWM is interpretable and useful as a motif-based baseline, but the observed FP and FN patterns are consistent with its reliance on local sequence statistics. RF-SVM combines broader composition, hydrophobicity, charge and structural-propensity information, achieving substantially better benchmark MCC and precision while retaining 68 features. The remaining FN and TM-related FP demonstrate that a more flexible representation does not eliminate biological ambiguity.
 
-Important limitations are the class imbalance, small FN groups (43 and 35), unequal taxonomic representation, imperfect TM annotations, fixed sequence windows and descriptive nature of the feature and motif comparisons. The associations reported here are not mechanistic proof. No claims of significance are made for individual amino-acid, feature, length or taxonomic differences. The paired test is supplementary and evaluates correctness only. The original SVM optimization also reported an unresolved grid boundary in one outer run; the current analysis preserves the previously selected final model rather than retuning from benchmark results.
+Important limitations are the class imbalance, small FN groups (43 and 35), unequal taxonomic representation, imperfect TM annotations, fixed sequence windows and descriptive nature of the feature and motif comparisons. The associations reported here are not mechanistic proof. No claims of significance are made for individual amino-acid, feature, length or taxonomic differences. The paired test is supplementary and evaluates correctness only. The SVM hyperparameter optimum remained at an expandable grid boundary in one outer cross-validation run. No hyperparameters were adjusted using the benchmark data.
 
 ## 9. Reproducibility and supplementary results
 
-
-Key numerical exports in that archive:
+Supplementary numerical results:
 
 | Output file | Purpose |
 |---|---|
