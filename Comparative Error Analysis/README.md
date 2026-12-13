@@ -329,4 +329,3 @@ The full export also contains five supplementary feature-distribution figures co
 
 
 
-**Course references:** `05-Benchmarking and analysis of results.pdf`, slides 2–8; lecture of 21 October 2026 (`LB2 - 26-10-21.docx`), especially the discussion of false-positive denominators, cleavage-site logos, retained SVM features and the order of the final Results and Discussion. These materials are the basis for the required analyses. The paired comparison and McNemar test are supplementary.
