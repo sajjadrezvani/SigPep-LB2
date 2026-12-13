@@ -196,11 +196,13 @@ SP length is taken from the experimentally annotated cleavage position because a
 
 *Lengths in residues; SD is the sample standard deviation.*
 
-The RF-SVM FN median is four residues longer than its TP median, and its FN mean is 4.24 residues higher. The central 50% of RF-SVM FN spans 19–29 residues, compared with 19–25 for TP. By contrast, the von Heijne median difference is only one residue, and its FN interquartile range is not larger than that of TP. Its greater SD is partly driven by extreme lengths.
+False negatives (FN) tend to have longer signal peptides than true positives (TP), particularly in RF-SVM. For RF-SVM, the median SP length increases from 22 residues in TP to 26 in FN, and the length distribution becomes broader. In von Heijne, the median difference is only one residue, and the higher standard deviation of FN is partly explained by extreme SP lengths.
 
-The fixed SVM representation provides one plausible explanation: a 22-residue baseline composition window captures only part of a longer SP and may include mature-protein residues for a shorter SP. Most additional descriptors use the first 40 residues, so unusually long SPs can extend beyond those regions as well. This does not imply that n = 22 is a length cutoff or that all long SPs are missed.
+A possible explanation for the RF-SVM results is its fixed-length feature extraction. The first 22 residues may not capture the complete sequence of longer SPs, while for shorter SPs, this window may include residues from the mature protein. Even the additional features calculated over the first 40 residues may not fully represent unusually long SPs. However, 22 residues is a feature-extraction window, not a classification threshold.
 
-For both methods, the longest benchmark SP (83 residues, accession P10040, *Drosophila melanogaster*) is missed. Its annotated cleavage context still lies within the first 90 residues, so the von Heijne scan limit alone cannot explain that error. Both models' score and feature patterns warrant further individual investigation. The protein is retained in all reported metrics.
+Interestingly, both models fail to detect the longest SP in the benchmarking dataset (83 residues, accession P10040, *Drosophila melanogaster*). Since its cleavage-site context is still within the first 90 residues, the von Heijne scanning limit alone cannot explain this error.
+
+Overall, these results suggest that atypical SP lengths may contribute to prediction errors, especially in RF-SVM, although length alone cannot explain all misclassifications.
 
 ### 5.3. Distributions of all retained numerical features
 
