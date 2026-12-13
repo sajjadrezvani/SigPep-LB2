@@ -237,37 +237,23 @@ Accession, organism, kingdom, protein length, CV fold, class label, individual c
 
 ## 4. Random Forest feature ranking
 
-Random Forest is used to rank the 136 candidate features according to their impurity-based importance (`feature_importances_`). For each fitting subset, an RF is trained using its sequence features and class labels only. The importance values are sorted in descending order, using stable sorting for ties, and the first `k` columns are retained.
+Random Forest (RF) is used to rank the 136 candidate features according to their impurity-based importance. For each fitting subset, an RF is trained using its sequence features and class labels. Features are ranked in descending order of importance, and the top `k` features are retained for SVM training.
 
 | RF configuration | Value |
 |---|---|
-| Estimator | `RandomForestClassifier` |
-| `n_estimators` | 500 |
-| `random_state` | 0 |
-| `n_jobs` | -1 |
-| Criterion | Gini (scikit-learn default) |
-| `max_features` | sqrt (default) |
-| `min_samples_leaf` | 1 (default) |
-| RF hyperparameter search | Not performed |
+| Estimator | RandomForestClassifier |
+| Number of trees | 500 |
+| Random state | 0 |
+| Number of parallel jobs | -1 |
+| Criterion | Gini |
+| Maximum features per split | sqrt |
+| Minimum samples per leaf | 1 |
 
-RF hyperparameters are fixed. `k` is a feature-selection hyperparameter, not a Random Forest tree hyperparameter. The RF itself does not make the reported SP predictions.
+RF hyperparameters are kept fixed. The number of selected features (`k`) is optimized jointly with the SVM hyperparameters `C` and $\gamma$.
 
-```python
-rf.fit(X, fit.label)
-ranking = X.columns[np.argsort(-rf.feature_importances_, kind="stable")].tolist()
-cols = ranking[:k]
-```
-One RF ranking is reused for every tested `k`, `C` and gamma combination within that fitting subset. A new ranking is computed whenever the fitting data change.
+The same RF ranking is used for all hyperparameter combinations within each fitting subset. Feature importance is recalculated whenever the training subset changes, ensuring that validation and test data are excluded from feature selection.
 
-| Stage | RF fits |
-|---|---:|
-| Nested CV inner fitting subsets (5 × 4) | 20 |
-| Nested CV outer refits | 5 |
-| Final five-fold optimization | 5 |
-| Final full-training refit | 1 |
-| **Total in the primary protocol** | **31** |
-
-Grid expansion reuses existing rankings. No RF refit is required for benchmarking or for the supplementary all-feature SVM.
+Random Forest is used exclusively for feature selection, while SVM performs the final signal peptide classification.
 
 ## 5. SVM classifier and hyperparameter optimization
 
