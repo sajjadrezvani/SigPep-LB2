@@ -892,32 +892,3 @@ All paths below are relative to `svm_results/`.
 | `plots/` | Figures saved at 300 DPI by the corresponding plotting cells |
 
 
-## 13. Next steps and guideline alignment
-
-| Course requirement | Status |
-|---|---|
-| N-terminal composition with fitting-derived median n | Completed |
-| Additional sequence-derived features | Completed |
-| RF feature importance and top-k selection | Completed |
-| Fixed RF configuration | Completed |
-| Standardization fitted on training subsets only | Completed |
-| RBF-SVM and joint search of k, C and gamma | Completed, with one unresolved outer grid boundary |
-| Predefined 5-fold outer / 4-fold inner CV | Completed |
-| Outer performance mean ± SE | Completed |
-| Final training-only five-fold optimization | Completed |
-| Full-training production model refit | Completed |
-| Independent benchmark evaluation | Completed |
-| Supplementary all-feature benchmark comparison | Completed |
-| Biological FP and FN analysis | Remaining |
-| Taxonomic error analysis | Remaining |
-| Comparison with von Heijne method | Remaining |
-
-
-### Sources and documentation
-
-- C. Savojardo, *Laboratory of Bioinformatics II: Methods, SVM*, A.Y. 2026–2027, slides 30–41 (`04-Methods-SVM-2026.pdf`).
-- C. Savojardo, *Feature Extraction and Selection*, A.Y. 2026–2027 (`04-Methods-FeatureExtractionSelection-2026.pdf`).
-- C. Savojardo, *Benchmarking and Analysis of Results*, A.Y. 2026–2027, slides 3–8 (`05-Benchmarking and analysis of results.pdf`).
-- Executed `04_SVM_Feature_Engineering_Corrected.ipynb` and subsequent Colab outputs for final per-k validation and the k = 136 benchmark comparison.
-
-The methodological descriptions and results document the actual executed 136-candidate-feature, fixed-RF pipeline. Alternative feature definitions and RF tuning discussed during development are not reported as completed experiments.
