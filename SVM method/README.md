@@ -459,11 +459,8 @@ The following figures summarize nested cross-validation and hyperparameter selec
 
 | Plot file (under `svm_results/plots/`) | Interpretation |
 |---|---|
-| `inner_vs_outer_mcc.png` | Mean inner validation MCC vs outer test MCC for each run |
 | `outer_test_mcc.png` | Test MCC by fold and mean ± SE |
 | `nested_cv_mean_se.png` | Performance metrics averaged across five outer tests |
-| `outer_fold_confusion_matrices.png` | Individual test confusion matrices |
-| `combined_cv_confusion_matrix.png` | Pooled predictions across all 7,864 training proteins |
 | `feature_selection_all_folds.png` | Separate per-k inner validation curves in one figure |
 | `feature_selection_comparison.png` | All five per-k inner validation curves on a shared axis |
 
@@ -471,15 +468,10 @@ The shared-axis comparison uses per-k validation scores rounded to five decimal 
 
 Each per-k point is the best mean inner MCC across tested `C` and gamma values for that `k`. The plots do not contain the outer-test performance of every individual `k`. Only the winning configuration was evaluated on each outer test in this primary protocol.
 
-![Inner vs outer mcc](svm_results/plots/inner_vs_outer_mcc.png)
 
 ![Outer test mcc](svm_results/plots/outer_test_mcc.png)
 
 ![Nested cv mean se](svm_results/plots/nested_cv_mean_se.png)
-
-![Outer fold confusion matrices](svm_results/plots/outer_fold_confusion_matrices.png)
-
-![Combined cv confusion matrix](svm_results/plots/combined_cv_confusion_matrix.png)
 
 ![Feature selection all folds](svm_results/plots/feature_selection_all_folds.png)
 
