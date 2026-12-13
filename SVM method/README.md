@@ -3,8 +3,6 @@
 **Laboratory of Bioinformatics II | Module 2 | Group 12**  
 **Task 1: Binary classification of eukaryotic proteins**
 
-Notebook: `04_SVM_Feature_Engineering_Corrected.ipynb`
-
 ## Contents
 
 - [1. Objective and workflow](#1-objective-and-workflow)
@@ -19,15 +17,12 @@ Notebook: `04_SVM_Feature_Engineering_Corrected.ipynb`
 - [10. Effect of RF feature selection: k = 68 vs k = 136](#10-effect-of-rf-feature-selection-k--68-vs-k--136)
 - [11. Conclusions and limitations](#11-conclusions-and-limitations)
 - [12. Reproducibility and generated results](#12-reproducibility-and-generated-results)
-- [13. Next steps and guideline alignment](#13-next-steps-and-guideline-alignment)
 
 ## 1. Objective and workflow
 
 The aim is to predict whether a eukaryotic protein contains a signal peptide (SP) using its amino acid sequence. The classification is performed with a Support Vector Machine (SVM) using a Radial Basis Function (RBF) kernel. Random Forest (RF) is used as a supervised feature-ranking method, not as the final classifier.
 
 The feature design is motivated by the typical signal peptide architecture: a positively charged N-region, a hydrophobic H-region, and a C-region near the cleavage site that frequently contains small residues. These regions are not explicitly located for individual proteins during prediction. Instead, sequence-derived characteristics of the N-terminus are used as predictors.
-
-The workflow follows the course SVM lecture (slides 30–41) and the benchmarking lecture (slide 3). The additional feature families are part of our group's implementation.
 
 ```mermaid
 flowchart TD
@@ -45,14 +40,14 @@ flowchart TD
     J --> K[Supplementary benchmark comparison]
     C --> K
     I --> K
-    I --> L[Biological error analysis: next stage]
+    I --> L[Biological error analysis]
 ```
 
 The nested-CV scores estimate the performance of the entire model-selection procedure. The final five-fold tuning score determines the production model configuration. The independent benchmark assesses that frozen model. These three quantities must not be interpreted as interchangeable measures of performance.
 
 ## 2. Dataset and input validation
 
-The corrected non-redundant dataset contains 9,832 proteins. Positive samples contain annotated signal peptides; negative samples do not contain annotated signal peptides under the collection criteria. The dataset was split before SVM development, and the original five training subsets were retained without reshuffling.
+The non-redundant dataset contains 9,832 proteins. Positive samples contain annotated signal peptides; negative samples do not contain annotated signal peptides under the collection criteria. The dataset was split before SVM development, and the five predefined training subsets were retained without reshuffling.
 
 | Dataset | Positive (label 1) | Negative (label 0) | Total |
 |---|---:|---:|---:|
@@ -75,7 +70,7 @@ The training negative-to-positive ratio is approximately 8.27:1. Predicting ever
 
 ### 2.2. Input files
 
-The notebook reads `corrected_dataset.zip` in Google Colab. The necessary files are:
+The dataset is organized in the following files:
 
 | File | Purpose |
 |---|---|
@@ -87,9 +82,9 @@ The notebook reads `corrected_dataset.zip` in Google Colab. The necessary files 
 | `positive_benchmark.fasta` | Positive benchmark sequences |
 | `negative_benchmark.fasta` | Negative benchmark sequences |
 
-The code validates the expected class counts and fold counts, accession uniqueness, correspondence between FASTA and TSV records, sequence lengths, minimum sequence length of 40 residues, and availability of positive training cleavage annotations. During benchmarking, it verifies the benchmark class counts and absence of shared accessions with training. The accession check does not by itself establish absence of sequence homology; redundancy reduction belongs to the preceding data-preparation stage.
+Class and fold counts, accession uniqueness, correspondence between FASTA and TSV records, sequence lengths, the minimum sequence length of 40 residues, and availability of positive training cleavage annotations were verified. Benchmark class counts and absence of shared accessions with training were also verified. The accession check does not by itself establish absence of sequence homology; redundancy reduction belongs to the preceding data-preparation stage.
 
-The benchmark is excluded from fitting and hyperparameter selection. Its sequences are opened for SVM prediction after final model training; previous descriptive data analysis is not used to fit the classifier.
+The benchmark is excluded from fitting and hyperparameter selection. Benchmark sequences are used for prediction after final model training.
 
 ## 3. Feature extraction
 
@@ -135,7 +130,7 @@ Charge features characterize the distribution of potentially positively charged 
 
 **Residue counts (3):** `count_K`, `count_R` and `count_H` are individual lysine, arginine and histidine counts in the first 40 residues.
 
-**Estimated net charge (1):** `net_charge` is computed at pH 7 using fractional ionization. The positive side-chain pKa values used in the code are K = 10.5, R = 12.5 and H = 6.0; negative side-chain values are D = 3.9, E = 4.1, C = 8.3 and Y = 10.1. The free N-terminal contribution uses pKa = 9.
+**Estimated net charge (1):** `net_charge` is computed at pH 7 using fractional ionization. The positive side-chain pKa values are K = 10.5, R = 12.5 and H = 6.0; negative side-chain values are D = 3.9, E = 4.1, C = 8.3 and Y = 10.1. The free N-terminal contribution uses pKa = 9.
 
 $$
 Q = \sum_{a\in\{K,R,H\}} \frac{N_a}{1+10^{pH-pK_a}}
@@ -175,7 +170,7 @@ $$
 
 The hydrophobic run definition includes A, C, F, I, L, M and V. If multiple maxima or longest runs tie, the first is retained. If no hydrophobic run exists, its length and start are both zero. The run is a residue-by-residue stretch, which is distinct from the five-residue maximum-hydropathy window.
 
-The center of the maximum window is not included because it is exactly its starting position plus two. Hydropathy standard deviation is not included in the executed model. These features capture the strength, length and location of hydrophobic regions. An N-terminal transmembrane helix can produce a similar hydrophobic signal, so hydrophobicity alone is not sufficient for perfect discrimination.
+The center of the maximum window is not included because it is exactly its starting position plus two. Hydropathy standard deviation is not included. These features capture the strength, length and location of hydrophobic regions. An N-terminal transmembrane helix can produce a similar hydrophobic signal, so hydrophobicity alone is not sufficient for perfect discrimination.
 
 ### 3.5. Small-residue fraction (7 features)
 
@@ -193,7 +188,7 @@ For the same seven windows, calculate $f_P=N_P/10$. Proline is included because 
 
 ### 3.7. Secondary structure propensity (6 features)
 
-The code uses fixed Chou–Fasman-type amino acid propensity tables for alpha-helix, beta-sheet and turn formation. For each of the three scales, a five-residue sliding-window profile is computed over the first 40 residues (step 1, no padding, 36 values).
+Fixed Chou–Fasman-type amino acid propensity tables are used for alpha-helix, beta-sheet and turn formation. For each of the three scales, a five-residue sliding-window profile is computed over the first 40 residues (step 1, no padding, 36 values).
 
 | Feature | Definition |
 |---|---|
@@ -204,11 +199,11 @@ The code uses fixed Chou–Fasman-type amino acid propensity tables for alpha-he
 | `turn_mean` | Mean turn propensity |
 | `turn_max` | Maximum turn propensity |
 
-These are sequence-derived propensities, not experimentally determined or structurally predicted secondary structure labels. The exact numerical scale tables are defined in the notebook.
+These are sequence-derived propensities, not experimentally determined or structurally predicted secondary structure labels.
 
 ### 3.8. Polarity
 
-No separate polarity scale is included. Polarity-related information is indirectly captured by amino acid composition, charge and hydropathy. Introducing an independent polarity scale would change the feature definition and require fresh training and validation.
+No separate polarity scale is included. Polarity-related information is indirectly captured by amino acid composition, charge and hydropathy.
 
 ### 3.9. Feature count and window summary
 
@@ -226,7 +221,7 @@ No separate polarity scale is included. Polarity-related information is indirect
 | Independent polarity | Not implemented | N/A | N/A | 0 |
 | **Total** | | | | **136** |
 
-The number of complete sliding windows is $\lfloor(L-w)/s\rfloor+1$, with sequence length L, window size w and step s. A 40-residue segment with a 10-residue window and step 5 gives 7 windows; with step 1 it would give 31. The executed model uses step 5 for charge, small-residue and proline fractions, not step 1. It also uses four 10-residue composition blocks, not the previously proposed regions 1–5, 6–15 and 16–30. No alternative padding scheme is implemented.
+The number of complete sliding windows is $\lfloor(L-w)/s\rfloor+1$, with sequence length L, window size w and step s. A 40-residue segment with a 10-residue window and step 5 gives 7 windows. Charge, small-residue and proline fractions use step 5. Regional amino acid composition uses four non-overlapping 10-residue blocks. No padding is applied.
 
 ### 3.10. Non-standard residues and leakage prevention
 
@@ -253,9 +248,9 @@ Random Forest is used to rank the 136 candidate features according to their impu
 | Criterion | Gini (scikit-learn default) |
 | `max_features` | sqrt (default) |
 | `min_samples_leaf` | 1 (default) |
-| RF hyperparameter search | Not performed in this executed version |
+| RF hyperparameter search | Not performed |
 
-RF hyperparameters are fixed, as permitted by the professor's guideline. `k` is a feature-selection hyperparameter, not a Random Forest tree hyperparameter. The RF itself does not make the reported SP predictions.
+RF hyperparameters are fixed. `k` is a feature-selection hyperparameter, not a Random Forest tree hyperparameter. The RF itself does not make the reported SP predictions.
 
 ```python
 rf.fit(X, fit.label)
@@ -271,7 +266,7 @@ One RF ranking is reused for every tested `k`, `C` and gamma combination within 
 | Nested CV outer refits | 5 |
 | Final five-fold optimization | 5 |
 | Final full-training refit | 1 |
-| **Total in the primary executed protocol** | **31** |
+| **Total in the primary protocol** | **31** |
 
 Grid expansion reuses existing rankings. No RF refit is required for benchmarking or for the supplementary all-feature SVM.
 
@@ -299,7 +294,7 @@ $$
 
 ### 5.3. Joint hyperparameter search
 
-Following the lecture's minimal grid, the initial candidates are:
+The initial candidates are:
 
 | Hyperparameter | Initial values | Role |
 |---|---|---|
@@ -316,9 +311,9 @@ The initial Cartesian product contains 27 combinations (3 × 3 × 3). For each `
 | 68 | 0.007353 | 0.014706 | 0.029412 |
 | 136 | 0.003676 | 0.007353 | 0.014706 |
 
-For each candidate, SVM is trained on the current fitting data and evaluated on the validation fold. The selection objective is the arithmetic mean of the validation MCC values for that particular combination. The best `k`, `C` and gamma are selected **jointly**, not sequentially. In case of an exact MCC tie, the code prefers smaller `k`, then smaller `C`, then smaller `g`.
+For each candidate, SVM is trained on the current fitting data and evaluated on the validation fold. The selection objective is the arithmetic mean of the validation MCC values for that particular combination. The best `k`, `C` and gamma are selected **jointly**, not sequentially. In case of an exact MCC tie, preference is given to smaller `k`, then smaller `C`, then smaller `g`.
 
-The grid is extended once if the global winner lies on an expandable boundary: halve the minimum `k` (down to at least 1), divide or multiply a boundary `C` by 4, and divide or multiply a boundary `g` by 2. The maximum possible `k` is D and cannot be extended. Previously evaluated combinations are cached. `grid_edge=True` flags a remaining boundary optimum; it is not an error code or proof of poor performance. Any additional search must use training validation data only.
+The grid is extended once if the global winner lies on an expandable boundary: halve the minimum `k` (down to at least 1), divide or multiply a boundary `C` by 4, and divide or multiply a boundary `g` by 2. The maximum possible `k` is D and cannot be extended. `grid_edge=True` indicates that the optimum remains on an expandable grid boundary. Any additional search must use training validation data only.
 
 ### 5.4. Evaluation metrics
 
@@ -387,7 +382,7 @@ For outer run 0, the best observed validation performance at each `k` was:
 | 68 | 50% | 0.8709 |
 | 136 | 100% | **0.8778** |
 
-These are maxima over the tested `C` and gamma combinations at each `k`, not outer test scores. The full per-k results for all five runs are stored in the grid file and visualized in the all-fold feature-selection plots. Only the displayed fold-0 values are reproduced here; the other nonwinning per-k scores are not transcribed without the grid file.
+These are maxima over the tested `C` and gamma combinations at each `k`, not outer test scores. The per-k results for all five runs are shown in the all-fold feature-selection plots.
 
 ### 6.3. Selected hyperparameters per outer run
 
@@ -399,7 +394,7 @@ These are maxima over the tested `C` and gamma combinations at each `k`, not out
 | 3 | 22 | 136 | 4 | 0.003676 | 0.8735 | 0.8987 | False |
 | 4 | 22 | 136 | 4 | 0.007353 | 0.8770 | 0.8874 | False |
 
-Gamma values are shown to six decimal places, reconstructed from the tested multipliers and the displayed selected parameters. For fold 1, gamma = 0.25/68, which indicates an extended gamma multiplier. Four runs selected all 136 features; one selected 68. None selected 34 as the winner. The outer refit median was 22 in all runs. Fold 1 retains a boundary warning after the implemented extension. The results are reported as executed, not as a fully resolved search beyond that boundary.
+Gamma values are shown to six decimal places. For fold 1, gamma = 0.25/68, which indicates an extended gamma multiplier. Four runs selected all 136 features; one selected 68. None selected 34 as the winner. The outer refit median was 22 in all runs. Fold 1 retains a boundary warning after the implemented extension.
 
 ### 6.4. Outer test performance per fold
 
@@ -417,13 +412,13 @@ Fold 3 had the highest outer test MCC (0.8987) and recall (0.9231), while fold 4
 
 ### 6.5. Mean outer test performance
 
-For each metric, the notebook calculates the unweighted arithmetic mean of the five outer test values and the sample standard error:
+For each metric, the unweighted arithmetic mean of the five outer test values and the sample standard error are calculated:
 
 $$
 \bar{m}=\frac{1}{5}\sum_{i=0}^{4}m_i,\qquad SE=\frac{s}{\sqrt{5}}
 $$
 
-where $s$ is the sample standard deviation (ddof = 1). The SE is the course-required descriptive measure of variability of the fold mean; because training sets overlap, it is not an independent-sample confidence guarantee.
+where $s$ is the sample standard deviation (ddof = 1). The SE describes variability of the fold mean; because training sets overlap, it is not an independent-sample confidence guarantee.
 
 | Metric | Mean | SE | Mean ± SE |
 |---|---:|---:|---|
@@ -456,11 +451,11 @@ Combined out-of-fold confusion matrix:
 | Positive | 106 (FN) | 742 (TP) | 848 |
 | **Total** | **7,047** | **817** | **7,864** |
 
-Every training accession appears exactly once in the saved outer test predictions, so this is a sum of the five confusion matrices, not their mean. Metrics computed from the pooled counts need not equal the unweighted mean of the fold-level metrics.
+Every training accession appears exactly once in the outer test predictions, so this is a sum of the five confusion matrices, not their mean. Metrics computed from the pooled counts need not equal the unweighted mean of the fold-level metrics.
 
 ### 6.7. Nested CV plots
 
-The additional `4.1. Plots` section reads the saved metrics and hyperparameter grids to visualize the following results without refitting any model:
+The following figures summarize nested cross-validation and hyperparameter selection:
 
 | Plot file (under `svm_results/plots/`) | Interpretation |
 |---|---|
@@ -472,7 +467,7 @@ The additional `4.1. Plots` section reads the saved metrics and hyperparameter g
 | `feature_selection_all_folds.png` | Separate per-k inner validation curves in one figure |
 | `feature_selection_comparison.png` | All five per-k inner validation curves on a shared axis |
 
-The shared-axis comparison figure is reconstructed from the saved per-k validation table (displayed to five decimal places).
+The shared-axis comparison uses per-k validation scores rounded to five decimal places.
 
 Each per-k point is the best mean inner MCC across tested `C` and gamma values for that `k`. The plots do not contain the outer-test performance of every individual `k`. Only the winning configuration was evaluated on each outer test in this primary protocol.
 
@@ -492,7 +487,7 @@ Each per-k point is the best mean inner MCC across tested `C` and gamma values f
 
 ## 7. Final SVM hyperparameter selection and model training
 
-After completing nested CV, a separate five-fold model-selection procedure is performed on the complete 7,864-protein training dataset, as required by the benchmarking lecture. The former outer test folds are part of the original training dataset and may now serve as training or validation data. Their previous test scores are not used to select the final parameters. The independent benchmark remains excluded.
+After completing nested CV, a separate five-fold model-selection procedure is performed on the complete 7,864-protein training dataset. The former outer test folds are part of the original training dataset and may now serve as training or validation data. Their previous test scores are not used to select the final parameters. The independent benchmark remains excluded.
 
 For each candidate combination, four folds are used for fitting and one for validation. This is repeated five times. Each fit recalculates `n`, RF importance and the scaler. The selection objective is:
 
@@ -535,7 +530,7 @@ The final tuning MCC of 0.88770 is a mean of five validation evaluations for the
 
 ### 8.1. Highest-ranked features
 
-The final RF ranking is computed using the complete training dataset. The following order is taken from the executed notebook's selected-feature list. The numeric importance values are saved in `svm_final_rf_ranking.tsv`, but are not displayed in the supplied executed output and are not invented here.
+The final RF ranking is computed using the complete training dataset. The highest-ranked features are listed below.
 
 | Rank | Feature | Biological meaning |
 |---:|---|---|
@@ -559,7 +554,7 @@ All five hydrophobicity features occur within the top eight ranks, together with
 
 ### 8.2. Retained features by biological category
 
-The following counts are derived from the exact list of 68 selected features in the executed notebook.
+The 68 selected features are distributed across the following biological categories.
 
 | Category | Candidates | Selected | Excluded | Retained |
 |---|---:|---:|---:|---:|
@@ -617,7 +612,7 @@ The following table gives the actual final ranking (not the rankings in every in
 
 ### 8.4. Final model plots
 
-The `5.1. Plots` section uses the final training-derived grid and RF ranking:
+The following figures summarize the final hyperparameter search and RF feature ranking:
 
 | Plot file (under `svm_results/plots/final_svm/`) | Interpretation |
 |---|---|
@@ -643,14 +638,13 @@ The trained production model is evaluated on the separate held-out dataset of 1,
 
 Prediction procedure:
 
-1. Load and validate the benchmark accessions, sequences and labels.
-2. Load the frozen model from `svm_final_model.joblib`.
+1. Validate the benchmark accessions, sequences and labels.
+2. Use the frozen final model.
 3. Extract the same 136 sequence-derived features using the training-derived `n = 22`.
-4. Retain the exact 68 previously selected feature columns in the saved order.
-5. Transform those columns using the saved training-fitted scaler, without calling `fit`.
-6. Apply the saved SVM (C = 4, gamma = 1/68) to predict labels and decision scores.
+4. Retain the 68 selected features in the same order used for training.
+5. Standardize the selected features using the training-fitted scaler.
+6. Apply the SVM (C = 4, gamma = 1/68) to predict labels and decision scores.
 7. Compare predicted labels with known labels and calculate performance metrics.
-8. Save predictions, metadata and raw final-n feature matrices for later error analysis.
 
 ### 9.1. Benchmark performance
 
@@ -725,7 +719,7 @@ Differences use the displayed rounded values. Recall shows the largest decline (
 
 To investigate whether RF-based dimensionality reduction contributes to SVM performance, an additional RBF-SVM is trained with all 136 candidate features. Both models use the same 7,864 training proteins and the same 1,968 benchmark proteins, the same feature definitions and `n = 22`, and training-fitted standardization. The all-feature SVM uses all columns directly without RF feature elimination.
 
-For k = 136, the best C and gamma are retrieved from the previously completed final training-only five-fold grid. No parameters are chosen using benchmark performance. The all-feature comparison uses the best tested combination in the shared grid; a separate expanded search specifically for k = 136 was not performed. C = 16 is the upper boundary of the initial C grid, so additional training-only search could investigate that configuration further.
+For k = 136, the best C and gamma are selected from the final training-only five-fold grid. No parameters are chosen using benchmark performance. The all-feature comparison uses the best tested combination in the shared grid; a separate expanded search specifically for k = 136 was not performed. C = 16 is the upper boundary of the initial C grid, so additional training-only search could investigate that configuration further.
 
 | Configuration | RF-SVM | All-feature SVM |
 |---|---:|---:|
@@ -762,7 +756,7 @@ Each model uses its own best tested C and gamma. This is a comparison between tw
 | Correct | 1,913 | 1,913 | 0 |
 | Incorrect | 55 | 55 | 0 |
 
-The 68-feature model has 0.94 percentage points higher recall, whereas the all-feature model has 0.82 percentage points higher precision. The RF-SVM identifies two more true positives in aggregate, at the cost of two additional false positives. Both models classify exactly 1,913 proteins correctly. This does not imply that they make errors on the same accessions; a paired comparison of the saved predictions is needed to determine which individual proteins change classification.
+The 68-feature model has 0.94 percentage points higher recall, whereas the all-feature model has 0.82 percentage points higher precision. The RF-SVM identifies two more true positives in aggregate, at the cost of two additional false positives. Both models classify exactly 1,913 proteins correctly. This does not imply that they make errors on the same accessions; a paired comparison of the predictions is needed to determine which individual proteins change classification.
 
 ### 10.3. Interpretation of RF contribution
 
@@ -771,9 +765,9 @@ The 68-feature model has 0.94 percentage points higher recall, whereas the all-f
 | Final training-only validation | 0.88770 | 0.88564 | +0.00206 |
 | Held-out benchmark | 0.8513 | 0.8505 | +0.0008 |
 
-RF-based feature selection reduces the feature space by **50%**, maintains identical benchmark accuracy and produces a marginally higher MCC, recall and F1-score. The main observed benefit is a more compact representation with comparable predictive performance rather than a substantial accuracy gain. No training-time or prediction-time measurements are available to establish computational speedup; the current extractor computes the candidate features before selecting columns.
+RF-based feature selection reduces the feature space by **50%**, maintains identical benchmark accuracy and produces a marginally higher MCC, recall and F1-score. The main observed benefit is a more compact representation with comparable predictive performance rather than a substantial accuracy gain. No training-time or prediction-time measurements are available to establish computational speedup; all candidate features are computed before feature selection.
 
-The MCC difference is too small to claim statistically significant superiority without an appropriate paired analysis. The original nested CV selects all features in four of its five outer runs, so it does not establish a consistent benefit of feature elimination across outer splits. The supplementary benchmark comparison is performed on the already evaluated held-out set, not a newly unseen external test set. It must not be used to retune or replace the production model. A separate nested comparison with fixed k = 136 versus tuned top-k, using identical outer folds and training-only hyperparameter selection, would provide a stronger estimate of the contribution of RF selection.
+The MCC difference is too small to claim statistically significant superiority without an appropriate paired analysis. The nested CV selects all features in four of its five outer runs, so it does not establish a consistent benefit of feature elimination across outer splits. The supplementary benchmark comparison is performed on the already evaluated held-out set, not a newly unseen external test set. It must not be used to retune or replace the production model. A separate nested comparison with fixed k = 136 versus tuned top-k, using identical outer folds and training-only hyperparameter selection, would provide a stronger estimate of the contribution of RF selection.
 
 The primary production model remains the 68-feature RF-SVM because it was selected by the final training-only validation procedure, before benchmarking. The 136-feature SVM is retained as a supplementary baseline.
 
@@ -826,9 +820,9 @@ The all-feature SVM is retained exclusively as a supplementary baseline for eval
 Key limitations:
 
 - The fixed 40-residue segment may not cover unusually long signal peptides. Regional composition blocks are approximations, not true SP boundaries.
-- The implemented feature design does not contain KD standard deviation, step-1 charge/small-residue/proline windows, the proposed 1–5/6–15/16–30 composition regions or a separate polarity scale. The reported results correspond exclusively to the 136-feature implementation.
-- RF hyperparameters were fixed; the later proposed RF leaf-size tuning is not part of these executed results.
-- The outer run 1 grid boundary remains unresolved after one extension. Additional optimization would need to remain inside the relevant training folds, with any revised evaluation clearly distinguished from the reported run.
+- The feature representation does not include hydropathy standard deviation or a separate polarity scale.
+- RF hyperparameters were fixed rather than optimized.
+- The outer run 1 grid boundary remains unresolved after one extension. Additional optimization would need to remain inside the relevant training folds.
 - RF importance is an impurity-based ranking, not a measure of SVM-specific causal importance.
 - The benchmark is imbalanced, and sensitivity is lower than specificity. Accuracy alone is therefore insufficient.
 - The supplementary 136-feature experiment reuses the benchmark. No significance test, paired accession-level error comparison or separate fully nested ablation has yet been reported.
@@ -836,27 +830,9 @@ Key limitations:
 
 ## 12. Reproducibility and generated results
 
-### 12.1. Running the notebook
+### 12.1. Reproducibility
 
-Use Google Colab with Python, NumPy, pandas, Biopython, scikit-learn, Joblib, Matplotlib and Seaborn. Upload `corrected_dataset.zip` and execute the notebook in order. The original five CV folds are used directly. The RF random state is fixed at 0. Package versions were not pinned in the supplied notebook, so exact numerical reproduction across different software versions is not guaranteed.
-
-| Notebook section | Main code operation |
-|---|---|
-| 1. Load the corrected data | `table`, `fasta`, `attach_sequences` |
-| 2. Define the features | `composition`, `net_charge`, `profile`, `fixed_features`, `median_n`, `features` |
-| 3. RF feature selection and SVM training functions | `prepare_fit`, `select_params`, `train_model`, `predict`, `metrics` |
-| 4. SVM nested cross-validation | Outer loop; training-only tuning; outer evaluation |
-| 4.1. Plots | Read saved nested CV metrics and grids |
-| 5. Final SVM hyperparameter selection and model training | `select_params(train, FOLDS)`, `train_model(train, params)` |
-| 5.1. Plots | Read final grid, parameter and RF ranking files |
-| 6. Independent SVM benchmarking | Load frozen model and predict on held-out proteins |
-| 6.1. Plots | Benchmark confusion matrices and metric comparisons |
-| 6.2. All-feature SVM | Fit an additional SVM with k = 136 using training data |
-| 6.3. Comparison | Compare both benchmark result tables |
-| 6.4. Plots | Visualize the supplementary comparison |
-| 7. Export | Archive the results directory and download |
-
-The notebook originally uploaded contains Sections 1–7 of the primary protocol; the additional plotting and all-feature sections were developed subsequently in Colab. The table describes the resulting workflow, not a claim that the earlier uploaded notebook already contains every added cell.
+The analysis uses Python, NumPy, pandas, Biopython, scikit-learn, Joblib, Matplotlib and Seaborn. The five predefined CV folds are used directly. The RF random state is fixed at 0. Package versions were not pinned, so exact numerical reproduction across different software versions is not guaranteed.
 
 ### 12.2. Numerical and model outputs
 
@@ -872,23 +848,23 @@ All paths below are relative to `svm_results/`.
 | `svm_nested_cv_predictions.tsv` | All 7,864 out-of-fold predictions, scores and metadata |
 | `svm_nested_cv_grid.tsv` | Tested hyperparameters and mean inner MCC, with outer fold ID |
 | `svm_nested_cv_selected_features.tsv` | Selected features and ranks by outer refit |
-| `svm_best_per_k_all_folds.tsv` | Best validation combination per k and outer fold (additional plot section) |
+| `svm_best_per_k_all_folds.tsv` | Best validation combination per k and outer fold |
 | `svm_final_cv_grid.tsv` | Final five-fold validation hyperparameter grid |
 | `svm_final_parameters.tsv` | Final n, k, C, gamma, tuning score, grid flag and training size |
 | `svm_final_rf_ranking.tsv` | All 136 RF importance values and selected-feature flags |
 | `svm_final_model.joblib` | Frozen RF-SVM parameters, scaler, selected features and RF importance dictionary |
-| `svm_final_best_per_k.tsv` | Best final validation combination per k (additional plot section) |
-| `svm_final_selected_features.tsv` | Selected feature importance table (additional plot section) |
-| `svm_final_feature_category_summary.tsv` | Retained and excluded feature categories (additional plot section) |
+| `svm_final_best_per_k.tsv` | Best final validation combination per k |
+| `svm_final_selected_features.tsv` | Selected feature importance table |
+| `svm_final_feature_category_summary.tsv` | Retained and excluded feature categories |
 | `svm_benchmark_metrics.tsv` | Primary benchmark parameters and metrics |
 | `svm_benchmark_predictions.tsv` | Primary benchmark labels, predictions, decision scores and metadata |
 | `svm_training_features_final_n.tsv` | Raw 136-feature matrix for 7,864 training proteins at final n |
 | `svm_benchmark_features_final_n.tsv` | Raw 136-feature matrix for 1,968 benchmark proteins at final n |
-| `svm_cv_benchmark_comparison.tsv` | Comparison of CV and benchmark metrics (additional plot section) |
+| `svm_cv_benchmark_comparison.tsv` | Comparison of CV and benchmark metrics |
 | `svm_final_model_k136.joblib` | Frozen all-feature baseline SVM and scaler |
 | `svm_benchmark_predictions_k136.tsv` | All-feature benchmark predictions and metadata |
 | `svm_benchmark_metrics_k136.tsv` | All-feature benchmark parameters and metrics |
 | `svm_feature_selection_benchmark_comparison.tsv` | Direct 68 vs 136 benchmark metric comparison |
-| `plots/` | Figures saved at 300 DPI by the corresponding plotting cells |
+| `plots/` | Figures at 300 DPI |
 
 
