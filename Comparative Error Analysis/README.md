@@ -204,36 +204,32 @@ Interestingly, both models fail to detect the longest SP in the benchmarking dat
 
 Overall, these results suggest that atypical SP lengths may contribute to prediction errors, especially in RF-SVM, although length alone cannot explain all misclassifications.
 
-### 5.3. Distributions of all retained numerical features
+### 5.3. Distribution of selected features
 
-The executed notebook compared every one of the 68 selected descriptors across the three positive groups and exported 204 rows of descriptive statistics (68 features × 3 groups). The main figure shows the ten highest-ranked RF features; the remaining 58 feature distributions are stored in the original analysis export under `plots/supplementary/`. This keeps the main README focused while retaining the complete analysis required by the professor.
+The distributions of all 68 selected features were compared between training positives, benchmark TP and benchmark FN. The figure below shows the ten highest-ranked features, while the remaining distributions are available in the supplementary results.
 
 ![Distributions of the top ten retained RF features](figures/svm_top10_feature_distributions.png)
 
-*Figure 6. Original-unit boxplots of the ten highest-ranked selected features. The boxes represent the interquartile range and median; outliers are retained. The ordering is the RF ranking, not a ranking of SVM-specific causal effects.*
-
-| Feature (RF rank order) | Training positives mean | TP mean | FN mean |
+| Feature | Training mean | TP mean | FN mean |
 |---|---:|---:|---:|
-| `hydro_max` | 3.402 | 3.449 | 3.047 |
-| `hydro_mean` | 0.577 | 0.588 | 0.424 |
-| `hydro_run_length` | 6.950 | 7.101 | 5.229 |
-| `aa_N_L` | 0.218 | 0.223 | 0.169 |
-| `hydro_max_window_start` | 10.461 | 10.213 | 15.343 |
-| `aa_11_20_L` | 0.247 | 0.252 | 0.226 |
-| `aa_1_10_L` | 0.208 | 0.210 | 0.114 |
-| `hydro_run_start` | 9.343 | 8.742 | 13.886 |
-| `sheet_mean` | 1.046 | 1.046 | 1.059 |
-| `sheet_max` | 1.378 | 1.383 | 1.361 |
+| Maximum hydrophobicity | 3.402 | 3.449 | 3.047 |
+| Mean hydrophobicity | 0.577 | 0.588 | 0.424 |
+| Hydrophobic run length | 6.950 | 7.101 | 5.229 |
+| Leucine fraction (first 22 residues) | 0.218 | 0.223 | 0.169 |
+| Maximum hydrophobicity window start | 10.461 | 10.213 | 15.343 |
+| Leucine fraction (11–20) | 0.247 | 0.252 | 0.226 |
+| Leucine fraction (1–10) | 0.208 | 0.210 | 0.114 |
+| Hydrophobic run start | 9.343 | 8.742 | 13.886 |
+| Mean β-sheet propensity | 1.046 | 1.046 | 1.059 |
+| Maximum β-sheet propensity | 1.378 | 1.383 | 1.361 |
 
-The hydropathy profile is derived from five-residue sliding-window averages of Kyte-Doolittle scores within the first 40 residues. The run features describe the longest uninterrupted stretch of residues with positive individual KD scores and its 1-based start position. Composition variables are fractions, not percentages in this table. The secondary-structure variables describe sequence-based propensity scales, not experimentally determined secondary structure.
+**Biological interpretation**
 
-Three complementary patterns are observed:
+Compared with TP, FN show lower hydrophobicity, shorter hydrophobic stretches and lower leucine content. Their hydrophobic regions also tend to occur later in the sequence. These differences suggest that missed SPs have less typical hydrophobic patterns.
 
-- **Reduced hydrophobic strength and continuity:** FN have lower mean and maximum hydropathy and a shorter mean hydrophobic run (5.23 versus 7.10 residues). The run median is four residues in FN versus seven in TP. This directly supports the composition-based hypothesis that FN often display less pronounced hydrophobic patterns.
-- **Later hydrophobic segments:** the mean start of the maximum-hydropathy window shifts from 10.21 in TP to 15.34 in FN; the longest hydrophobic run starts at 13.89 versus 8.74. The earlier regional leucine fraction (`aa_1_10_L`) also decreases substantially. These findings are compatible with shifted or atypically positioned hydrophobic patterns, not necessarily a change in the true annotated N/H/C boundaries.
-- **Charge and structural descriptors:** among the remaining selected features, the mean positively charged-residue fraction in positions 11–20 increases from 0.0292 to 0.0829 (2.92% to 8.29%). The mean helix propensity decreases slightly (1.0268 to 1.0175), while mean sheet propensity actually increases slightly (1.0460 to 1.0594); maximum sheet propensity decreases. Thus our data do not support claiming that every secondary-structure descriptor is lower in FN. These shifts are descriptive and the distributions overlap.
+FN also show a higher proportion of positively charged residues at positions 11–20, which may interrupt the continuity of the hydrophobic region. Secondary structure propensities show smaller and less consistent differences.
 
-The hydrophobicity evidence, composition differences and length shift provide a coherent biological interpretation of RF-SVM errors: some missed SPs have weaker, shorter or later hydrophobic patterns and atypical N-terminal charge/composition relative to the training reference. None of these variables independently proves why the nonlinear SVM misclassified a specific protein.
+Overall, weaker, shorter and later hydrophobic patterns, together with differences in amino acid composition, may explain why some signal peptides are more difficult for the SVM to recognize.
 
 ## 6. Taxonomic error analysis: both models
 
